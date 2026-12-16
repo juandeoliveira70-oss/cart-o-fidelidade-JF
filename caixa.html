@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbearia JF - Comandas & Caixa</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --gold: #d4af37;
+            --text: #f5f5f5;
+            --muted: #a0a0a0;
+            --green: #2ecc71;
+            --red: #e74c3c;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 12px; display: flex; justify-content: center; }
+        .app { width: 100%; max-width: 650px; background: var(--card); border-radius: 12px; padding: 18px; border: 1px solid #333; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+        header { text-align: center; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 16px; }
+        header h1 { color: var(--gold); margin: 0; font-size: 1.6rem; letter-spacing: 1px; }
+        header small { color: var(--muted); }
+        
+        .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+        .tabs button { flex: 1; padding: 12px; border: none; border-radius: 8px; background: #2a2a2a; color: var(--text); font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+        .tabs button.active { background: var(--gold); color: #000; }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+        input[type="text"], input[type="number"], input[type="password"], select {
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #262626; color: #fff; font-size: 1rem; margin-bottom: 14px;
+        }
+
+        .service-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+        .service-item {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #262626; padding: 14px; border-radius: 8px; border: 1px solid #383838; cursor: pointer;
+        }
+        .service-item input { width: 20px; height: 20px; margin: 0 12px 0 0; accent-color: var(--gold); }
+        .service-left { display: flex; align-items: center; font-size: 1rem; font-weight: 500; }
+        .service-price { color: var(--gold); font-weight: bold; font-size: 1rem; }
+
+        .total-preview { background: #161616; border: 1px solid var(--gold); padding: 12px; border-radius: 8px; text-align: center; font-size: 1.15rem; font-weight: bold; color: var(--gold); margin-bottom: 14px; }
+
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 8px; }
+        .btn-gold { background: var(--gold); color: #000; }
+        .btn-green { background: var(--green); color: #000; }
+        .btn-red { background: var(--red); color: #fff; }
+
+        .comanda-card { background: #252525; border-left: 4px solid var(--gold); padding: 14px; border-radius: 8px; margin-bottom: 12px; }
+        .comanda-card.paga { border-left-color: var(--green); }
+        .comanda-card.cancelada { border-left-color: var(--red); opacity: 0.75; }
+        .card-top { display: flex; justify-content: space-between; font-weight: bold; font-size: 1.05rem; margin-bottom: 6px; }
+        .card-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+        .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .card-actions select, .card-actions button { margin-bottom: 0; flex: 1; padding: 10px; font-size: 0.9rem; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .stat-box { background: #252525; padding: 12px; border-radius: 8px; border: 1px solid #333; }
+        .stat-box h4 { margin: 0 0 6px; color: var(--gold); font-size: 1rem; }
+        .stat-line { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+        .loading { text-align: center; color: var(--gold); font-size: 0.85rem; margin-bottom: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <header>
+        <h1>BARBEARIA JF</h1>
+        <small>Comandas & Fechamento de Caixa</small>
+    </header>
+
+    <div id="sync-status" class="loading">⏳ Sincronizando...</div>
+
+    <div class="tabs">
+        <button id="btn-tab-comandas" class="active" onclick="mudarAba('comandas')">Comandas</button>
+        <button id="btn-tab-caixa" onclick="mudarAba('caixa')">Caixa / Fechamento</button>
+    </div>
+
+    <!-- ABA COMANDAS -->
+    <div id="aba-comandas" class="section active">
+        <label>Nome do Cliente:</label>
+        <input type="text" id="cli-nome" placeholder="Digite o nome do cliente">
+
+        <label>Barbeiro Responsável:</label>
+        <select id="barbeiro-select">
+            <option value="Juan">Juan</option>
+            <option value="Diego">Diego</option>
+        </select>
+
+        <label>Selecione os Serviços (pode marcar mais de um):</label>
+        <div class="service-list" id="lista-servicos">
+            <label class="service-item">
+                <span class="service-left"><input type="checkbox" value="Corte" data-preco="20" onchange="atualizarTotal()"> Corte</span>
+                <span class="service-price">R$ 20,00</span>
+            </label>
+            <label class="service-item">
+                <span class="service-left"><input type="checkbox" value="Barba" data-preco="10" onchange="atualizarTotal()"> Barba</span>
+                <span class="service-price">R$ 10,00</span>
+            </label>
+            <label class="service-item">
+                <span class="service-left"><input type="checkbox" value="Pigmentação" data-preco="10" onchange="atualizarTotal()"> Pigmentação</span>
+                <span class="service-price">R$ 10,00</span>
+            </label>
+            <label class="service-item">
+                <span class="service-left"><input type="checkbox" value="Sobrancelha" data-preco="5" onchange="atualizarTotal()"> Sobrancelha</span>
+                <span class="service-price">R$ 5,00</span>
+            </label>
+            <label class="service-item">
+                <span class="service-left"><input type="checkbox" value="Luzes" data-preco="85" onchange="atualizarTotal()"> Luzes</span>
+                <span class="service-price">R$ 85,00</span>
+            </label>
+            <label class="service-item">
+                <span class="service-left"><input type="checkbox" value="Nevou" data-preco="85" onchange="atualizarTotal()"> Nevou</span>
+                <span class="service-price">R$ 85,00</span>
+            </label>
+        </div>
+
+        <div class="total-preview">Total da Comanda: R$ <span id="preview-total">0,00</span></div>
+        <button class="btn btn-gold" onclick="abrirComanda()">+ Abrir Comanda</button>
+
+        <h3 style="color:var(--gold); margin: 20px 0 10px;">Comandas Abertas</h3>
+        <div id="lista-abertas"></div>
+    </div>
+
+    <!-- ABA CAIXA / FECHAMENTO -->
+    <div id="aba-caixa" class="section">
+        <div id="login-box">
+            <label>Senha do Administrador:</label>
+            <input type="password" id="senha-admin" placeholder="Digite a senha">
+            <button class="btn btn-gold" onclick="entrarAdmin()">Acessar Caixa</button>
+        </div>
+
+        <div id="painel-caixa" style="display:none;">
+            <h3 style="color:var(--gold); margin-top:0;">Resumo Individual (100% Líquido)</h3>
+            <div class="grid-2" id="resumo-barbeiros"></div>
+
+            <div class="stat-box" style="margin-bottom:16px;">
+                <h4>Entradas por Pagamento</h4>
+                <div id="resumo-pagamentos"></div>
+            </div>
+
+            <details style="background:#252525; padding:12px; border-radius:8px; margin-bottom:16px; border:1px solid #333;">
+                <summary style="color:var(--red); font-weight:bold; cursor:pointer;">- Registrar Retirada Manual</summary>
+                <div style="margin-top:12px;">
+                    <label>Quem retirou:</label>
+                    <select id="ret-barbeiro">
+                        <option value="Juan">Juan</option>
+                        <option value="Diego">Diego</option>
+                    </select>
+                    <label>Valor da Retirada (R$):</label>
+                    <input type="number" id="ret-valor" placeholder="Ex: 20.00" step="0.01">
+                    <label>Motivo / Justificativa:</label>
+                    <input type="text" id="ret-motivo" placeholder="Ex: Lanche / Vale / Material">
+                    <button class="btn btn-red" onclick="registrarRetirada()">Confirmar Retirada</button>
+                </div>
+            </details>
+
+            <button class="btn btn-gold" onclick="fecharCaixaDia()">🔒 Fechar Caixa do Dia</button>
+
+            <h3 style="color:var(--gold); margin: 20px 0 10px;">Movimentação do Dia</h3>
+            <div id="historico-dia"></div>
+
+            <h3 style="color:var(--gold); margin: 20px 0 10px;">Caixas Já Fechados</h3>
+            <div id="historico-fechamentos"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "https://google.com";
+
+    let state = JSON.parse(localStorage.getItem('jf_cache')) || { comandas: [], retiradas: [], fechamentos: [] };
+
+    function mudarAba(aba) {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('btn-tab-' + aba).classList.add('active');
+        document.getElementById('aba-' + aba).classList.add('active');
+        carregarDados();
+    }
+
+    function entrarAdmin() {
+        if (document.getElementById('senha-admin').value === '1912') {
+            document.getElementById('login-box').style.display = 'none';
+            document.getElementById('painel-caixa').style.display = 'block';
+            renderizarTudo();
+        } else {
+            alert('Senha incorreta!');
+        }
+    }
+
+    function atualizarTotal() {
+        let total = 0;
+        document.querySelectorAll('#lista-servicos input:checked').forEach(cb => {
+            total += parseFloat(cb.dataset.preco);
+        });
+        document.getElementById('preview-total').innerText = total.toFixed(2).replace('.', ',');
+    }
+
+    function aplicarLocal(p) {
+        if (p.action === 'abrirComanda') state.comandas.push({ ...p, status: 'ABERTA', pagamento: '' });
+        if (p.action === 'fecharComanda') { const c = state.comandas.find(x => String(x.id) === String(p.id)); if (c) { c.status = 'PAGA'; c.pagamento = p.pagamento; } }
+        if (p.action === 'cancelarComanda') { const c = state.comandas.find(x => String(x.id) === String(p.id)); if (c) { c.status = 'CANCELADA'; c.pagamento = 'Sem Pagamento'; } }
+        if (p.action === 'registrarRetirada') state.retiradas.push({ ...p, status: 'ABERTO' });
+        if (p.action === 'fecharCaixa') {
+            state.fechamentos.unshift({ id: p.id, data: p.data, hora: p.hora, resumo: p.resumo });
+            state.comandas.forEach(c => { if (c.status === 'PAGA' || c.status === 'CANCELADA') c.status += '_ARQUIVADA'; });
+            state.retiradas.forEach(r => { if (r.status === 'ABERTO') r.status = 'ARQUIVADO'; });
+        }
+        localStorage.setItem('jf_cache', JSON.stringify(state));
+        renderizarTudo();
+    }
+
+    async function enviarNuvem(payload) {
+        aplicarLocal(payload);
+        document.getElementById('sync-status').style.display = 'block';
+        try {
+            await fetch(API_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            setTimeout(carregarDados, 1500);
+        } catch (e) {
+            console.error(e);
+            document.getElementById('sync-status').style.display = 'none';
+        }
+    }
+
+    async function carregarDados() {
+        document.getElementById('sync-status').style.display = 'block';
+        try {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            if (data && data.comandas) {
+                state.comandas = data.comandas.map(r => ({
+                    id: r[0], data: r[1], hora: r[2], cliente: r[3], barbeiro: r[4],
+                    servicos: JSON.parse(r[5] || '[]'), total: parseFloat(r[6] || 0), status: r[7], pagamento: r[8]
+                }));
+                state.retiradas = data.retiradas.map(r => ({
+                    id: r[0], data: r[1], hora: r[2], barbeiro: r[3], valor: parseFloat(r[4] || 0), motivo: r[5], status: r[6]
+                }));
+                state.fechamentos = data.fechamentos.map(r => ({
+                    id: r[0], data: r[1], hora: r[2], resumo: JSON.parse(r[3] || '{}')
+                }));
+                localStorage.setItem('jf_cache', JSON.stringify(state));
+                renderizarTudo();
+            }
+        } catch (e) {
+            console.error(e);
+        }
+        document.getElementById('sync-status').style.display = 'none';
+    }
+
+    function abrirComanda() {
+        const cliente = document.getElementById('cli-nome').value.trim();
+        const barbeiro = document.getElementById('barbeiro-select').value;
+        const servicos = [];
+        let total = 0;
+
+        document.querySelectorAll('#lista-servicos input:checked').forEach(cb => {
+            servicos.push({ nome: cb.value, preco: parseFloat(cb.dataset.preco) });
+            total += parseFloat(cb.dataset.preco);
+        });
+
+        if (!cliente || servicos.length === 0) {
+            alert('Informe o nome do cliente e marque pelo menos um serviço.');
+            return;
+        }
+
+        const agora = new Date();
+        enviarNuvem({
+            action: 'abrirComanda',
+            id: Date.now(),
+            data: agora.toLocaleDateString('pt-BR'),
+            hora: agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+            cliente, barbeiro, servicos, total
+        });
+
+        document.getElementById('cli-nome').value = '';
+        document.querySelectorAll('#lista-servicos input').forEach(cb => cb.checked = false);
+        atualizarTotal();
+    }
+
+    function encerrarComanda(id) {
+        const pagamento = document.getElementById('pag-' + id).value;
+        enviarNuvem({ action: 'fecharComanda', id, pagamento });
+    }
+
+    function cancelarComanda(id) {
+        if (confirm('Deseja realmente CANCELAR esta comanda sem pagamento?')) {
+            enviarNuvem({ action: 'cancelarComanda', id });
+        }
+    }
+
+    function registrarRetirada() {
+        const barbeiro = document.getElementById('ret-barbeiro').value;
+        const valor = parseFloat(document.getElementById('ret-valor').value);
+        const motivo = document.getElementById('ret-motivo').value.trim();
+
+        if (isNaN(valor) || valor <= 0 || !motivo) {
+            alert('Informe um valor válido e o motivo da retirada.');
+            return;
+        }
+
+        const agora = new Date();
+        enviarNuvem({
+            action: 'registrarRetirada',
+            id: Date.now(),
+            data: agora.toLocaleDateString('pt-BR'),
+            hora: agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+            barbeiro, valor, motivo
+        });
+
+        document.getElementById('ret-valor').value = '';
+        document.getElementById('ret-motivo').value = '';
+    }
+
+    function calcularResumoDia() {
+        const pagas = state.comandas.filter(c => c.status === 'PAGA');
+        const rets = state.retiradas.filter(r => r.status === 'ABERTO');
+
+        const info = {
+            Juan: { bruto: 0, retiradas: 0, liquido: 0, atendimentos: 0, cortes: 0 },
+            Diego: { bruto: 0, retiradas: 0, liquido: 0, atendimentos: 0, cortes: 0 },
+            pagamentos: { Pix: 0, Dinheiro: 0, Cartão: 0 }
+        };
+
+        pagas.forEach(c => {
+            if (info[c.barbeiro]) {
+                info[c.barbeiro].bruto += c.total;
+                info[c.barbeiro].atendimentos += 1;
+                const qtdCortes = c.servicos.filter(s => s.nome === 'Corte').length;
+                info[c.barbeiro].cortes += qtdCortes;
+            }
+            if (info.pagamentos[c.pagamento] !== undefined) {
+                info.pagamentos[c.pagamento] += c.total;
+            }
+        });
+
+        rets.forEach(r => {
+            if (info[r.barbeiro]) {
+                info[r.barbeiro].retiradas += r.valor;
+            }
+        });
+
+        info.Juan.liquido = info.Juan.bruto - info.Juan.retiradas;
+        info.Diego.liquido = info.Diego.bruto - info.Diego.retiradas;
+        return info;
+    }
+
+    function fecharCaixaDia() {
+        const info = calcularResumoDia();
+        if (!confirm('Deseja fechar o caixa do dia agora? Isso salvará o relatório no histórico e zerará o movimento atual.')) return;
+
+        const agora = new Date();
+        enviarNuvem({
+            action: 'fecharCaixa',
+            id: Date.now(),
+            data: agora.toLocaleDateString('pt-BR'),
+            hora: agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+            resumo: info
+        });
+        alert('Caixa fechado e salvo no histórico com sucesso!');
+    }
+
+    function renderizarTudo() {
+        const abertasEl = document.getElementById('lista-abertas');
+        const abertas = state.comandas.filter(c => c.status === 'ABERTA');
+        abertasEl.innerHTML = abertas.length ? '' : '<p style="color:var(--muted);">Nenhuma comanda aberta no momento.</p>';
+
+        abertas.forEach(c => {
+            const listaServ = c.servicos.map(s => s.nome).join(', ');
+            abertasEl.innerHTML += `
+                <div class="comanda-card">
+                    <div class="card-top">
+                        <span>👤 ${c.cliente} (${c.barbeiro})</span>
+                        <span style="color:var(--gold);">R$ ${c.total.toFixed(2)}</span>
+                    </div>
+                    <div class="card-sub">Serviços: ${listaServ} • Aberta às ${c.hora}</div>
+                    <div class="card-actions">
+                        <select id="pag-${c.id}">
+                            <option value="Pix">Pix</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão">Cartão</option>
+                        </select>
+                        <button class="btn btn-green" onclick="encerrarComanda(${c.id})">Receber</button>
+                        <button class="btn btn-red" onclick="cancelarComanda(${c.id})">Cancelar Comanda</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        const info = calcularResumoDia();
+        const barbEl = document.getElementById('resumo-barbeiros');
+        barbEl.innerHTML = ['Juan', 'Diego'].map(b => `
+            <div class="stat-box">
+                <h4>✂️ ${b}</h4>
+                <div class="stat-line"><span>Cortes feitos:</span><strong>${info[b].cortes}</strong></div>
+                <div class="stat-line"><span>Atendimentos:</span><strong>${info[b].atendimentos}</strong></div>
+                <div class="stat-line"><span>Bruto:</span><span>R$ ${info[b].bruto.toFixed(2)}</span></div>
+                <div class="stat-line"><span>Retiradas:</span><span style="color:var(--red);">- R$ ${info[b].retiradas.toFixed(2)}</span></div>
+                <div class="stat-line" style="border-top:1px solid #444; padding-top:4px; margin-top:4px;">
+                    <span>Líquido (100%):</span><strong style="color:var(--green);">R$ ${info[b].liquido.toFixed(2)}</strong>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('resumo-pagamentos').innerHTML = `
+            <div class="stat-line"><span>Pix:</span><strong>R$ ${info.pagamentos.Pix.toFixed(2)}</strong></div>
+            <div class="stat-line"><span>Dinheiro:</span><strong>R$ ${info.pagamentos.Dinheiro.toFixed(2)}</strong></div>
+            <div class="stat-line"><span>Cartão:</span><strong>R$ ${info.pagamentos.Cartão.toFixed(2)}</strong></div>
+        `;
+
+        const histDia = document.getElementById('historico-dia');
+        const movs = state.comandas.filter(c => c.status === 'PAGA' || c.status === 'CANCELADA');
+        const rets = state.retiradas.filter(r => r.status === 'ABERTO');
+        histDia.innerHTML = '';
+
+        movs.forEach(c => {
+            const isCanc = c.status === 'CANCELADA';
+            histDia.innerHTML += `
+                <div class="comanda-card ${isCanc ? 'cancelada' : 'paga'}">
+                    <div class="card-top">
+                        <span>${c.cliente} (${c.barbeiro})</span>
+                        <span>${isCanc ? 'COMANDA CANCELADA' : 'R$ ' + c.total.toFixed(2)}</span>
+                    </div>
+                    <div class="card-sub">${c.servicos.map(s => s.nome).join(', ')} • ${isCanc ? 'Sem Pagamento' : c.pagamento} • ${c.hora}</div>
+                </div>
+            `;
+        });
+
+        rets.forEach(r => {
+            histDia.innerHTML += `
+                <div class="comanda-card cancelada">
+                    <div class="card-top">
+                        <span>💸 Retirada (${r.barbeiro})</span>
+                        <span style="color:var(--red);">- R$ ${r.valor.toFixed(2)}</span>
+                    </div>
+                    <div class="card-sub">Motivo: ${r.motivo} • ${r.hora}</div>
+                </div>
+            `;
+        });
+
+        const fechEl = document.getElementById('historico-fechamentos');
+        fechEl.innerHTML = state.fechamentos.length ? '' : '<p style="color:var(--muted);">Nenhum fechamento registrado ainda.</p>';
+        state.fechamentos.forEach(f => {
+            const j = f.resumo.Juan || { liquido: 0, cortes: 0 };
+            const d = f.resumo.Diego || { liquido: 0, cortes: 0 };
+            fechEl.innerHTML += `
+                <div class="comanda-card paga">
+                    <div class="card-top"><span>📅 Fechamento ${f.data} às ${f.hora}</span></div>
+                    <div class="card-sub">
+                        Juan: R$ ${j.liquido.toFixed(2)} (${j.cortes} cortes) | Diego: R$ ${d.liquido.toFixed(2)} (${d.cortes} cortes)
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    renderizarTudo();
+    carregarDados();
+</script>
+</body>
+</html>

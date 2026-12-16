@@ -1,63 +1,110 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Barbearia JF - Caixa</title>
-<style>
-:root{--bg:#120e0c;--card:#1e1815;--panel:#28201c;--border:#3e312a;--gold:#d4af37;--green:#2e7d32;--red:#c62828;--wpp:#25d366;--text:#f5efe6;--muted:#b0a396}
-*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:var(--bg);color:var(--text);margin:0;padding:12px}
-.wrap{max-width:720px;margin:0 auto}
-.stripe{height:10px;background:repeating-linear-gradient(45deg,#b71c1c,#b71c1c 14px,#f5f5f5 14px,#f5f5f5 28px,#0d47a1 28px,#0d47a1 42px,#f5f5f5 42px,#f5f5f5 56px);border-radius:12px 12px 0 0}
-header{background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:14px;text-align:center;margin-bottom:12px}
-header h1{margin:0;color:var(--gold);font-size:24px;letter-spacing:2px;text-transform:uppercase;font-family:Georgia,serif}
-header p{margin:4px 0 0;color:var(--muted);font-size:12px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.tab{padding:12px;background:var(--card);border:2px solid var(--border);color:var(--muted);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;text-transform:uppercase}
-.tab.active{background:var(--gold);color:#120e0c;border-color:var(--gold)}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
-.title{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;display:block;border-bottom:1px solid var(--border);padding-bottom:5px}
-input,select{width:100%;padding:11px;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.gsrv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
-.opt{background:var(--panel);border:2px solid var(--border);color:var(--text);padding:11px 6px;border-radius:10px;cursor:pointer;text-align:center;font-weight:700;font-size:14px}
-.opt small{display:block;color:var(--gold);font-size:13px;margin-top:3px}
-.opt.active{background:var(--gold);color:#120e0c;border-color:#fff}
-.opt.active small{color:#120e0c;font-weight:800}
-.chk{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.tot{font-size:22px;font-weight:800;color:#66bb6a;display:block;text-align:right}
-.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;text-transform:uppercase;color:#fff}
-.bgreen{background:var(--green)}.bred{background:var(--red)}.bgold{background:var(--gold);color:#120e0c;font-weight:800}.bwpp{background:var(--wpp);color:#0b141a;font-weight:800;margin-top:8px}
-.item{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:10px;padding:11px;margin-bottom:8px}
-.item.finalizado{border-left-color:#66bb6a}.item.cancelado{border-left-color:#ef5350;opacity:.8}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.bdg{padding:3px 7px;border-radius:5px;font-size:10px;font-weight:700;text-transform:uppercase;color:#fff}
-.b-and{background:#b28704}.b-fin{background:var(--green)}.b-can{background:var(--red)}
-.acts{display:flex;gap:8px;margin-top:8px}
-.bsm{flex:1;padding:8px;border:none;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;color:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.sbox{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:9px;text-align:center}
-.sbox small{color:var(--muted);font-size:11px;display:block;margin-bottom:2px}
-.sbox strong{font-size:15px;color:var(--gold)}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.sgrid input.full{grid-column:1/-1}
-.hcard{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px}
-.hcard h4{margin:0 0 6px;color:var(--gold);font-size:14px}
-.hsub{font-size:12px;color:var(--muted);margin-top:6px;padding-left:8px;border-left:2px solid var(--border)}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px;z-index:99}
-.mbox{background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:18px;width:100%;max-width:350px}
-.mbox h3{margin:0 0 12px;color:var(--gold);text-align:center}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barbearia JF - Controle de Caixa</title>
+  <style>
+    :root {
+      --bg: #120e0c;
+      --card: #1e1815;
+      --panel: #28201c;
+      --border: #3e312a;
+      --gold: #d4af37;
+      --green: #2e7d32;
+      --red: #c62828;
+      --wpp: #25d366;
+      --text: #f5efe6;
+      --muted: #b0a396;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 12px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .stripe {
+      height: 10px;
+      background: repeating-linear-gradient(45deg, #b71c1c, #b71c1c 14px, #f5f5f5 14px, #f5f5f5 28px, #0d47a1 28px, #0d47a1 42px, #f5f5f5 42px, #f5f5f5 56px);
+      border-radius: 12px 12px 0 0;
+    }
+    header {
+      background: var(--card); border: 1px solid var(--border); border-top: none;
+      border-radius: 0 0 12px 12px; padding: 14px; text-align: center; margin-bottom: 12px;
+    }
+    header h1 { margin: 0; color: var(--gold); font-size: 24px; letter-spacing: 2px; text-transform: uppercase; font-family: Georgia, serif; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tab {
+      padding: 12px; background: var(--card); border: 2px solid var(--border); color: var(--muted);
+      border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; text-transform: uppercase;
+    }
+    .tab.active { background: var(--gold); color: #120e0c; border-color: var(--gold); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .title {
+      font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase;
+      letter-spacing: 1px; margin: 0 0 10px; display: block; border-bottom: 1px solid var(--border); padding-bottom: 5px;
+    }
+    input, select {
+      width: 100%; padding: 11px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 15px;
+    }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .gsrv { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .opt {
+      background: var(--panel); border: 2px solid var(--border); color: var(--text);
+      padding: 11px 6px; border-radius: 10px; cursor: pointer; text-align: center; font-weight: 700; font-size: 14px;
+    }
+    .opt small { display: block; color: var(--gold); font-size: 13px; margin-top: 3px; }
+    .opt.active { background: var(--gold); color: #120e0c; border-color: #fff; }
+    .opt.active small { color: #120e0c; font-weight: 800; }
+    .chk {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .tot { font-size: 22px; font-weight: 800; color: #66bb6a; display: block; text-align: right; }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 15px;
+      font-weight: 700; cursor: pointer; text-transform: uppercase; color: #fff;
+    }
+    .bgreen { background: var(--green); }
+    .bred { background: var(--red); }
+    .bgold { background: var(--gold); color: #120e0c; font-weight: 800; }
+    .bwpp { background: var(--wpp); color: #0b141a; font-weight: 800; margin-top: 8px; }
+    .item { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 10px; padding: 11px; margin-bottom: 8px; }
+    .item.finalizado { border-left-color: #66bb6a; }
+    .item.cancelado { border-left-color: #ef5350; opacity: 0.8; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .bdg { padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fff; }
+    .b-and { background: #b28704; }
+    .b-fin { background: var(--green); }
+    .b-can { background: var(--red); }
+    .acts { display: flex; gap: 8px; margin-top: 8px; }
+    .bsm { flex: 1; padding: 8px; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; color: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .sbox { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px; text-align: center; }
+    .sbox small { color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px; }
+    .sbox strong { font-size: 15px; color: var(--gold); }
+    .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .sgrid input.full { grid-column: 1 / -1; }
+    .hcard { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+    .hcard h4 { margin: 0 0 6px; color: var(--gold); font-size: 14px; }
+    .hsub { font-size: 12px; color: var(--muted); margin-top: 6px; padding-left: 8px; border-left: 2px solid var(--border); }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+    .mbox { background: var(--card); border: 1px solid var(--gold); border-radius: 12px; padding: 18px; width: 100%; max-width: 350px; }
+    .mbox h3 { margin: 0 0 12px; color: var(--gold); text-align: center; }
+  </style>
 </head>
 <body>
 <div class="wrap">
   <div class="stripe"></div>
-  <header><h1>Barbearia JF</h1><p>Cortes Clássicos • Controle de Caixa</p></header>
+  <header>
+    <h1>Barbearia JF</h1>
+    <p>Cortes Clássicos • Controle de Caixa</p>
+  </header>
+
   <div class="tabs">
     <button type="button" class="tab active" id="tAt" onclick="goAtend()">Atendimento</button>
     <button type="button" class="tab" id="tFe" onclick="askPass()">Fechamento de Caixa 🔒</button>
   </div>
+
   <div id="pAtend">
     <div class="card">
       <span class="title">1. Cliente e Barbeiro</span>
@@ -69,13 +116,28 @@ input,select{width:100%;padding:11px;background:var(--panel);border:1px solid va
       <span class="title">2. Serviços (toque para somar)</span>
       <div class="gsrv" id="boxSrv"></div>
       <div class="chk">
-        <div style="flex:1;min-width:130px"><small style="color:var(--muted);display:block;margin-bottom:4px">Pagamento:</small><select id="pgto"><option value="Pix">Pix</option><option value="Dinheiro">Dinheiro</option><option value="Cartão">Cartão</option></select></div>
-        <div style="text-align:right"><small id="lblSrv" style="color:var(--muted);display:block">Nenhum serviço</small><span class="tot" id="lblTot">R$ 0,00</span></div>
+        <div style="flex:1;min-width:130px">
+          <small style="color:var(--muted);display:block;margin-bottom:4px">Pagamento:</small>
+          <select id="pgto">
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão">Cartão</option>
+          </select>
+        </div>
+        <div style="text-align:right">
+          <small id="lblSrv" style="color:var(--muted);display:block">Nenhum serviço</small>
+          <span class="tot" id="lblTot">R$ 0,00</span>
+        </div>
       </div>
       <button type="button" class="btn bgreen" onclick="startAtend()">Iniciar Atendimento</button>
     </div>
-    <div class="card"><span class="title">Atendimentos do Turno</span><div id="listTurno"></div></div>
+
+    <div class="card">
+      <span class="title">Atendimentos do Turno</span>
+      <div id="listTurno"></div>
+    </div>
   </div>
+
   <div id="pFech" style="display:none">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px">
@@ -94,46 +156,313 @@ input,select{width:100%;padding:11px;background:var(--panel);border:1px solid va
         <div class="sbox"><small>Juan (Bruto / Líq.)</small><strong id="fJuan" style="font-size:13px">R$ 0,00 / R$ 0,00</strong></div>
         <div class="sbox"><small>Diego (Bruto / Líq.)</small><strong id="fDiego" style="font-size:13px">R$ 0,00 / R$ 0,00</strong></div>
       </div>
+
       <span class="title" style="margin-top:12px">Retirar Sangria</span>
       <div class="sgrid">
-        <select id="sResp"><option value="Juan">Juan</option><option value="Diego">Diego</option><option value="Caixa / Barbearia">Caixa / Barbearia</option></select>
-        <input type="number" id="sVal" step="0.01" placeholder="Valor (R$)">
+        <select id="sResp">
+          <option value="Juan">Juan</option>
+          <option value="Diego">Diego</option>
+          <option value="Caixa / Barbearia">Caixa / Barbearia</option>
+        </select>
+        <input type="text" id="sVal" placeholder="Valor (ex: 20,00)">
         <input type="text" id="sMot" class="full" placeholder="Justificativa da retirada">
       </div>
       <button type="button" class="btn bred" style="padding:11px;font-size:13px" onclick="addSang()">Registrar Retirada (Sangria)</button>
       <div id="listSang" style="margin-top:10px"></div>
+
       <button type="button" class="btn bgold" style="margin-top:14px" onclick="closeBox()">Fechar Caixa e Enviar WhatsApp</button>
     </div>
-    <div class="card"><span class="title">Histórico Detalhado de Fechamentos</span><div id="listHist"></div></div>
+
+    <div class="card">
+      <span class="title">Histórico Detalhado de Fechamentos</span>
+      <div id="listHist"></div>
+    </div>
   </div>
 </div>
 
-<div class="modal" id="mPass"><div class="mbox"><h3>Acesso Restrito</h3><input type="password" id="iPass" placeholder="Senha"><div class="acts"><button type="button" class="bsm" style="background:#555" onclick="closeMod('mPass')">Cancelar</button><button type="button" class="bsm bgreen" onclick="checkPass()">Entrar</button></div></div></div>
-<div class="modal" id="mCanc"><div class="mbox"><h3>Cancelar Atendimento</h3><input type="text" id="iCanc" placeholder="Justificativa do cancelamento"><div class="acts"><button type="button" class="bsm" style="background:#555" onclick="closeMod('mCanc')">Voltar</button><button type="button" class="bsm bred" onclick="confCanc()">Confirmar</button></div></div></div>
+<div class="modal" id="mPass">
+  <div class="mbox">
+    <h3>Acesso Restrito</h3>
+    <input type="password" id="iPass" placeholder="Senha" onkeydown="if(event.key==='Enter')checkPass()">
+    <div class="acts">
+      <button type="button" class="bsm" style="background:#555" onclick="closeMod('mPass')">Cancelar</button>
+      <button type="button" class="bsm bgreen" onclick="checkPass()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mCanc">
+  <div class="mbox">
+    <h3>Cancelar Atendimento</h3>
+    <input type="text" id="iCanc" placeholder="Justificativa do cancelamento">
+    <div class="acts">
+      <button type="button" class="bsm" style="background:#555" onclick="closeMod('mCanc')">Voltar</button>
+      <button type="button" class="bsm bred" onclick="confCanc()">Confirmar</button>
+    </div>
+  </div>
+</div>
 
 <script>
-const WPP='5598988754237',PASS='1912';
-const SRVS=[{id:'c20',n:'Corte',p:20},{id:'c15',n:'Corte (R$ 15)',p:15},{id:'bar',n:'Barba',p:10},{id:'sob',n:'Sobrancelha',p:5},{id:'pig',n:'Pigmentação',p:10},{id:'luz',n:'Luzes',p:85},{id:'nev',n:'Nevou',p:85}];
-let barb='Juan',sel=[],open=false,cid=null;
-let atends=JSON.parse(localStorage.getItem('jf_at'))||[];
-let sangs=JSON.parse(localStorage.getItem('jf_sg'))||[];
-let hists=JSON.parse(localStorage.getItem('jf_hs'))||[];
-const fmt=v=>'R$ '+Number(v||0).toFixed(2).replace('.',',');
-const save=()=>{localStorage.setItem('jf_at',JSON.stringify(atends));localStorage.setItem('jf_sg',JSON.stringify(sangs));localStorage.setItem('jf_hs',JSON.stringify(hists))};
-function drawSrvs(){document.getElementById('boxSrv').innerHTML=SRVS.map(s=>`<button type="button" class="opt" id="s-${s.id}" onclick="togSrv('${s.id}')">${s.n}<small>${fmt(s.p)}</small></button>`).join('')}
-function setBarb(n,el){barb=n;document.querySelectorAll('.g2 .opt').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
-function togSrv(id){const it=SRVS.find(x=>x.id===id),ix=sel.findIndex(x=>x.id===id),bt=document.getElementById('s-'+id);if(ix>-1){sel.splice(ix,1);bt.classList.remove('active')}else{sel.push(it);bt.classList.add('active')}document.getElementById('lblTot').innerText=fmt(sel.reduce((a,b)=>a+b.p,0));document.getElementById('lblSrv').innerText=sel.map(x=>x.n).join(' + ')||'Nenhum serviço'}
-function startAtend(){const cli=document.getElementById('cNome').value.trim();if(!cli)return alert('Digite o nome do cliente.');if(!sel.length)return alert('Selecione pelo menos um serviço.');atends.unshift({id:Date.now(),cli,barb,srv:sel.map(x=>x.n).join(' + '),pg:document.getElementById('pgto').value,val:sel.reduce((a,b)=>a+b.p,0),hr:new Date().toTimeString().slice(0,5),st:'andamento',mot:''});save();document.getElementById('cNome').value='';sel=[];document.querySelectorAll('.gsrv .opt').forEach(b=>b.classList.remove('active'));document.getElementById('lblTot').innerText='R$ 0,00';document.getElementById('lblSrv').innerText='Nenhum serviço';drawTurno();if(open)calcFech()}
-function finAtend(id){const a=atends.find(x=>x.id===id);if(a){a.st='finalizado';save();drawTurno();if(open)calcFech()}}
-function opCanc(id){cid=id;document.getElementById('iCanc').value='';document.getElementById('mCanc').style.display='flex'}
-function confCanc(){const m=document.getElementById('iCanc').value.trim();if(!m)return alert('Informe a justificativa.');const a=atends.find(x=>x.id===cid);if(a){a.st='cancelado';a.mot=m;save();drawTurno();if(open)calcFech()}closeMod('mCanc')}
-function drawTurno(){const b=document.getElementById('listTurno');if(!atends.length){b.innerHTML='Nenhum atendimento no turno.';return}b.innerHTML=atends.map(a=>{const l=a.st==='andamento'?'Em Andamento':(a.st==='finalizado'?'Finalizado':'Cancelado');const c=a.st==='andamento'?'b-and':(a.st==='finalizado'?'b-fin':'b-can');const ac=a.st==='andamento'?`<div class="acts"><button type="button" class="bsm bgreen" onclick="finAtend(${a.id})">Finalizar Atendimento</button><button type="button" class="bsm bred" onclick="opCanc(${a.id})">Cancelar</button></div>`:'';const mt=a.st==='cancelado'?`<div style="color:#ef5350;font-size:12px;margin-top:4px">Motivo: ${a.mot}</div>`:'';return `<div class="item ${a.st}"><div class="top"><strong style="color:var(--gold)">${a.cli} • ${a.barb}</strong><span class="bdg ${c}">${l}</span></div><div style="font-size:13px">${a.srv}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">${a.hr} • ${a.pg} • <strong style="color:#66bb6a">${fmt(a.val)}</strong></div>${mt}${ac}</div>`}).join('')}
-function goAtend(){document.getElementById('pAtend').style.display='block';document.getElementById('pFech').style.display='none';document.getElementById('tAt').classList.add('active');document.getElementById('tFe').classList.remove('active')}
-function askPass(){if(open)goFech();else{document.getElementById('iPass').value='';document.getElementById('mPass').style.display='flex'}}
-function checkPass(){if(document.getElementById('iPass').value===PASS){open=true;closeMod('mPass');goFech()}else alert('Senha incorreta.')}
-function goFech(){document.getElementById('pAtend').style.display='none';document.getElementById('pFech').style.display='block';document.getElementById('tAt').classList.remove('active');document.getElementById('tFe').classList.add('active');document.getElementById('tFe').innerText='Fechamento de Caixa 🔓';calcFech();drawHist()}
-function lockFech(){open=false;document.getElementById('tFe').innerText='Fechamento de Caixa 🔒';goAtend()}
-function closeMod(id){document.getElementById(id).style.display='none'}
-function addSang(){const r=document.getElementById('sResp').value,v=parseFloat(document.getElementById('sVal').value.replace(',','.').trim()),m=document.getElementById('sMot').value.trim();if(isNaN(v)||v<=0)return alert('Informe um valor válido.');if(!m)return alert('Informe a justificativa.');sangs.unshift({id:Date.now(),r,v,m,hr:new Date().toTimeString().slice(0,5)});save();document.getElementById('sVal').value='';document.getElementById('sMot').value='';calcFech()}
-function getTotals(){const fin=atends.filter(a=>a.st==='finalizado'),can=atends.filter(a=>a.st==='cancelado');const bt=fin.reduce((a,b)=>a+b.val,0),bj=fin.filter(x=>x.barb==='Juan').reduce((a,b)=>a+b.val,0),bd=fin.filter(x=>x.barb==='Diego').reduce((a,b)=>a+b.val,0);const st=sangs.reduce((a,b)=>a+b.v,0),sj=sangs.filter(x=>x.r==='Juan').reduce((a,b)=>a+b.v,0),sd=sangs.filter(x=>x.r==='Diego').reduce((a,b)=>a+b.v,0);return{fin,can,bt,bj,bd,st,sj,sd,lj:bj-sj,ld:bd-sd,lt:bt-st}}
-function calcFech(){const s=getTotals();document.getElementById('fBruto').innerText=fmt(s.bt);document.getElementById('fSang').innerText=fmt(s.st);document.getElementById('fLiq').innerText=fmt(s.lt);document.getElementById('fJuan').innerText=`${fmt(s.bj)} / ${fmt(s.lj)}`;document.getElementById('fDiego').innerText=`${fmt(s.bd)} / ${fmt(s.ld)}`;const b=document.getElementById('listSang');b.innerHTML=sangs.length?sangs.map(x=>`<div style="background:var(--panel);padding:8px;border-radius:6px;margin-bottom:6px;font-size:12px;border-left:3px solid var(--red)"><strong>${x.r}</strong> retirou <strong style="color:#ef5350">${fmt(x.v)}</strong> (${x.hr})<br><span style="color:var(--muted)">Motivo: ${x.m}</span></div>`).join(''):'Nenhuma sangria no turno.'}
+const WPP = '5598988754237';
+const PASS = '1912';
+const SRVS = [
+  { id: 'c20', n: 'Corte', p: 20 },
+  { id: 'c15', n: 'Corte (R$ 15)', p: 15 },
+  { id: 'bar', n: 'Barba', p: 10 },
+  { id: 'sob', n: 'Sobrancelha', p: 5 },
+  { id: 'pig', n: 'Pigmentação', p: 10 },
+  { id: 'luz', n: 'Luzes', p: 85 },
+  { id: 'nev', n: 'Nevou', p: 85 }
+];
+
+let barb = 'Juan';
+let sel = [];
+let open = false;
+let cid = null;
+
+let atends = JSON.parse(localStorage.getItem('jf_at')) || [];
+let sangs = JSON.parse(localStorage.getItem('jf_sg')) || [];
+let hists = JSON.parse(localStorage.getItem('jf_hs')) || [];
+
+const fmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const save = () => {
+  localStorage.setItem('jf_at', JSON.stringify(atends));
+  localStorage.setItem('jf_sg', JSON.stringify(sangs));
+  localStorage.setItem('jf_hs', JSON.stringify(hists));
+};
+
+function drawSrvs() {
+  document.getElementById('boxSrv').innerHTML = SRVS.map(s =>
+    `<button type="button" class="opt" id="s-${s.id}" onclick="togSrv('${s.id}')">${s.n}<small>${fmt(s.p)}</small></button>`
+  ).join('');
+}
+
+function setBarb(n, el) {
+  barb = n;
+  document.querySelectorAll('.g2 .opt').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function togSrv(id) {
+  const it = SRVS.find(x => x.id === id);
+  const ix = sel.findIndex(x => x.id === id);
+  const bt = document.getElementById('s-' + id);
+  if (ix > -1) {
+    sel.splice(ix, 1);
+    bt.classList.remove('active');
+  } else {
+    sel.push(it);
+    bt.classList.add('active');
+  }
+  document.getElementById('lblTot').innerText = fmt(sel.reduce((a, b) => a + b.p, 0));
+  document.getElementById('lblSrv').innerText = sel.map(x => x.n).join(' + ') || 'Nenhum serviço';
+}
+
+function startAtend() {
+  const cli = document.getElementById('cNome').value.trim();
+  if (!cli) return alert('Digite o nome do cliente.');
+  if (!sel.length) return alert('Selecione pelo menos um serviço.');
+  atends.unshift({
+    id: Date.now(),
+    cli,
+    barb,
+    srv: sel.map(x => x.n).join(' + '),
+    pg: document.getElementById('pgto').value,
+    val: sel.reduce((a, b) => a + b.p, 0),
+    hr: new Date().toTimeString().slice(0, 5),
+    st: 'andamento',
+    mot: ''
+  });
+  save();
+  document.getElementById('cNome').value = '';
+  sel = [];
+  document.querySelectorAll('.gsrv .opt').forEach(b => b.classList.remove('active'));
+  document.getElementById('lblTot').innerText = 'R$ 0,00';
+  document.getElementById('lblSrv').innerText = 'Nenhum serviço';
+  drawTurno();
+  if (open) calcFech();
+}
+
+function finAtend(id) {
+  const a = atends.find(x => x.id === id);
+  if (a) {
+    a.st = 'finalizado';
+    save();
+    drawTurno();
+    if (open) calcFech();
+  }
+}
+
+function opCanc(id) {
+  cid = id;
+  document.getElementById('iCanc').value = '';
+  document.getElementById('mCanc').style.display = 'flex';
+}
+
+function confCanc() {
+  const m = document.getElementById('iCanc').value.trim();
+  if (!m) return alert('Informe a justificativa.');
+  const a = atends.find(x => x.id === cid);
+  if (a) {
+    a.st = 'cancelado';
+    a.mot = m;
+    save();
+    drawTurno();
+    if (open) calcFech();
+  }
+  closeMod('mCanc');
+}
+
+function drawTurno() {
+  const b = document.getElementById('listTurno');
+  if (!atends.length) {
+    b.innerHTML = '<p style="color:var(--muted);text-align:center;font-size:13px">Nenhum atendimento no turno.</p>';
+    return;
+  }
+  b.innerHTML = atends.map(a => {
+    const l = a.st === 'andamento' ? 'Em Andamento' : (a.st === 'finalizado' ? 'Finalizado' : 'Cancelado');
+    const c = a.st === 'andamento' ? 'b-and' : (a.st === 'finalizado' ? 'b-fin' : 'b-can');
+    const ac = a.st === 'andamento'
+      ? `<div class="acts"><button type="button" class="bsm bgreen" onclick="finAtend(${a.id})">Finalizar Atendimento</button><button type="button" class="bsm bred" onclick="opCanc(${a.id})">Cancelar</button></div>`
+      : '';
+    const mt = a.st === 'cancelado'
+      ? `<div style="color:#ef5350;font-size:12px;margin-top:4px">Motivo: ${a.mot}</div>`
+      : '';
+    return `<div class="item ${a.st}"><div class="top"><strong style="color:var(--gold)">${a.cli} • ${a.barb}</strong><span class="bdg ${c}">${l}</span></div><div style="font-size:13px">${a.srv}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">${a.hr} • ${a.pg} • <strong style="color:#66bb6a">${fmt(a.val)}</strong></div>${mt}${ac}</div>`;
+  }).join('');
+}
+
+function goAtend() {
+  document.getElementById('pAtend').style.display = 'block';
+  document.getElementById('pFech').style.display = 'none';
+  document.getElementById('tAt').classList.add('active');
+  document.getElementById('tFe').classList.remove('active');
+}
+
+function askPass() {
+  if (open) goFech();
+  else {
+    document.getElementById('iPass').value = '';
+    document.getElementById('mPass').style.display = 'flex';
+    setTimeout(() => document.getElementById('iPass').focus(), 100);
+  }
+}
+
+function checkPass() {
+  if (document.getElementById('iPass').value === PASS) {
+    open = true;
+    closeMod('mPass');
+    goFech();
+  } else {
+    alert('Senha incorreta.');
+  }
+}
+
+function goFech() {
+  document.getElementById('pAtend').style.display = 'none';
+  document.getElementById('pFech').style.display = 'block';
+  document.getElementById('tAt').classList.remove('active');
+  document.getElementById('tFe').classList.add('active');
+  document.getElementById('tFe').innerText = 'Fechamento de Caixa 🔓';
+  calcFech();
+  drawHist();
+}
+
+function lockFech() {
+  open = false;
+  document.getElementById('tFe').innerText = 'Fechamento de Caixa 🔒';
+  goAtend();
+}
+
+function closeMod(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+function addSang() {
+  const r = document.getElementById('sResp').value;
+  const v = parseFloat(document.getElementById('sVal').value.replace(',', '.').trim());
+  const m = document.getElementById('sMot').value.trim();
+  if (isNaN(v) || v <= 0) return alert('Informe um valor válido.');
+  if (!m) return alert('Informe a justificativa.');
+  sangs.unshift({ id: Date.now(), r, v, m, hr: new Date().toTimeString().slice(0, 5) });
+  save();
+  document.getElementById('sVal').value = '';
+  document.getElementById('sMot').value = '';
+  calcFech();
+}
+
+function getTotals() {
+  const fin = atends.filter(a => a.st === 'finalizado');
+  const can = atends.filter(a => a.st === 'cancelado');
+  const bt = fin.reduce((a, b) => a + b.val, 0);
+  const bj = fin.filter(x => x.barb === 'Juan').reduce((a, b) => a + b.val, 0);
+  const bd = fin.filter(x => x.barb === 'Diego').reduce((a, b) => a + b.val, 0);
+  const st = sangs.reduce((a, b) => a + b.v, 0);
+  const sj = sangs.filter(x => x.r === 'Juan').reduce((a, b) => a + b.v, 0);
+  const sd = sangs.filter(x => x.r === 'Diego').reduce((a, b) => a + b.v, 0);
+  return { fin, can, bt, bj, bd, st, sj, sd, lj: bj - sj, ld: bd - sd, lt: bt - st };
+}
+
+function calcFech() {
+  const s = getTotals();
+  document.getElementById('fBruto').innerText = fmt(s.bt);
+  document.getElementById('fSang').innerText = fmt(s.st);
+  document.getElementById('fLiq').innerText = fmt(s.lt);
+  document.getElementById('fJuan').innerText = `${fmt(s.bj)} / ${fmt(s.lj)}`;
+  document.getElementById('fDiego').innerText = `${fmt(s.bd)} / ${fmt(s.ld)}`;
+  const b = document.getElementById('listSang');
+  b.innerHTML = sangs.length
+    ? sangs.map(x => `<div style="background:var(--panel);padding:8px;border-radius:6px;margin-bottom:6px;font-size:12px;border-left:3px solid var(--red)"><strong>${x.r}</strong> retirou <strong style="color:#ef5350">${fmt(x.v)}</strong> (${x.hr})<br><span style="color:var(--muted)">Motivo: ${x.m}</span></div>`).join('')
+    : '<small style="color:var(--muted)">Nenhuma sangria no turno.</small>';
+}
+
+function sendWpp(f) {
+  let t = `*FECHAMENTO DE CAIXA - BARBEARIA JF*\nData: ${f.dt}\n----------------------------\n*VALOR BRUTO:* ${fmt(f.bt)}\n*SANGRIAS:* ${fmt(f.st)}\n*SALDO LÍQUIDO:* ${fmt(f.lt)}\n\n*INDIVIDUAL:*\n• Juan: Bruto ${fmt(f.bj)} | Sangria ${fmt(f.sj)} | Líq. ${fmt(f.lj)}\n• Diego: Bruto ${fmt(f.bd)} | Sangria ${fmt(f.sd)} | Líq. ${fmt(f.ld)}\n\n*SANGRIAS (${f.sg.length}):*\n`;
+  t += f.sg.length ? f.sg.map(x => `- ${x.r}: ${fmt(x.v)} (${x.m})`).join('\n') : 'Nenhuma';
+  t += `\n\n*CANCELAMENTOS (${f.cn.length}):*\n`;
+  t += f.cn.length ? f.cn.map(c => `- ${c.cli} (${c.barb} - ${fmt(c.val)}): ${c.mot}`).join('\n') : 'Nenhum';
+  window.open(`https://wa.me/${WPP}?text=${encodeURIComponent(t)}`, '_blank');
+}
+
+function closeBox() {
+  if (atends.some(a => a.st === 'andamento')) return alert('Finalize ou cancele os atendimentos em andamento antes de fechar.');
+  if (!atends.length && !sangs.length) return alert('Sem movimentações no turno.');
+  if (!confirm('Confirmar fechamento e enviar relatório no WhatsApp?')) return;
+  const s = getTotals();
+  const now = new Date();
+  const reg = {
+    dt: now.toLocaleDateString('pt-BR') + ' às ' + now.toTimeString().slice(0, 5),
+    bt: s.bt, st: s.st, lt: s.lt,
+    bj: s.bj, sj: s.sj, lj: s.lj,
+    bd: s.bd, sd: s.sd, ld: s.ld,
+    sg: [...sangs],
+    cn: [...s.can]
+  };
+  hists.unshift(reg);
+  atends = [];
+  sangs = [];
+  save();
+  drawTurno();
+  calcFech();
+  drawHist();
+  sendWpp(reg);
+}
+
+function drawHist() {
+  const b = document.getElementById('listHist');
+  if (!hists.length) {
+    b.innerHTML = '<p style="color:var(--muted);font-size:13px">Nenhum fechamento ainda.</p>';
+    return;
+  }
+  b.innerHTML = hists.map((f, i) => {
+    const st = f.sg.length ? f.sg.map(x => `• ${x.r}: ${fmt(x.v)} — "${x.m}"`).join('<br>') : 'Nenhuma';
+    const ct = f.cn.length ? f.cn.map(c => `• ${c.cli} (${c.barb} - ${fmt(c.val)}): "${c.mot}"`).join('<br>') : 'Nenhum';
+    return `<div class="hcard"><h4>Fechamento: ${f.dt}</h4><div><strong>Bruto:</strong> ${fmt(f.bt)} | <strong>Sangrias:</strong> <span style="color:#ef5350">${fmt(f.st)}</span> | <strong>Líquido:</strong> <span style="color:#66bb6a">${fmt(f.lt)}</span></div><div style="margin-top:4px"><strong>Juan:</strong> Bruto ${fmt(f.bj)} | Sangria ${fmt(f.sj)} | Líq. ${fmt(f.lj)}</div><div><strong>Diego:</strong> Bruto ${fmt(f.bd)} | Sangria ${fmt(f.sd)} | Líq. ${fmt(f.ld)}</div><div class="hsub"><strong>Sangrias:</strong><br>${st}<br><br><strong>Cancelamentos:</strong><br>${ct}</div><button type="button" class="btn bwpp" style="padding:10px;font-size:13px" onclick="sendWpp(hists[${i}])">Enviar no WhatsApp</button></div>`;
+  }).join('');
+}
+
+drawSrvs();
+drawTurno();
+</script>
+</body>
+</html>

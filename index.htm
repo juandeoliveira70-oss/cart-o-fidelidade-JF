@@ -411,4 +411,59 @@
         `).join('');
 
         document.getElementById('resumo-pagamentos').innerHTML = `
-            <div class="stat-line"><span>Pix:</span><strong>R$ ${i
+            <div class="stat-line"><span>Pix:</span><strong>R$ ${info.pagamentos.Pix.toFixed(2)}</strong></div>
+            <div class="stat-line"><span>Dinheiro:</span><strong>R$ ${info.pagamentos.Dinheiro.toFixed(2)}</strong></div>
+            <div class="stat-line"><span>Cartão:</span><strong>R$ ${info.pagamentos.Cartão.toFixed(2)}</strong></div>
+        `;
+
+        const histDia = document.getElementById('historico-dia');
+        const movs = state.comandas.filter(c => c.status === 'PAGA' || c.status === 'CANCELADA');
+        const rets = state.retiradas.filter(r => r.status === 'ABERTO');
+        histDia.innerHTML = '';
+
+        movs.forEach(c => {
+            const isCanc = c.status === 'CANCELADA';
+            histDia.innerHTML += `
+                <div class="comanda-card ${isCanc ? 'cancelada' : 'paga'}">
+                    <div class="card-top">
+                        <span>${c.cliente} (${c.barbeiro})</span>
+                        <span>${isCanc ? 'COMANDA CANCELADA' : 'R$ ' + c.total.toFixed(2)}</span>
+                    </div>
+                    <div class="card-sub">${c.servicos.map(s => s.nome).join(', ')} • ${isCanc ? 'Sem Pagamento' : c.pagamento} • ${c.hora}</div>
+                </div>
+            `;
+        });
+
+        rets.forEach(r => {
+            histDia.innerHTML += `
+                <div class="comanda-card cancelada">
+                    <div class="card-top">
+                        <span>💸 Retirada (${r.barbeiro})</span>
+                        <span style="color:var(--red);">- R$ ${r.valor.toFixed(2)}</span>
+                    </div>
+                    <div class="card-sub">Motivo: ${r.motivo} • ${r.hora}</div>
+                </div>
+            `;
+        });
+
+        const fechEl = document.getElementById('historico-fechamentos');
+        fechEl.innerHTML = state.fechamentos.length ? '' : '<p style="color:var(--muted);">Nenhum fechamento registrado ainda.</p>';
+        state.fechamentos.forEach(f => {
+            const j = f.resumo.Juan || { liquido: 0, cortes: 0 };
+            const d = f.resumo.Diego || { liquido: 0, cortes: 0 };
+            fechEl.innerHTML += `
+                <div class="comanda-card paga">
+                    <div class="card-top"><span>📅 Fechamento ${f.data} às ${f.hora}</span></div>
+                    <div class="card-sub">
+                        Juan: R$ ${j.liquido.toFixed(2)} (${j.cortes} cortes) | Diego: R$ ${d.liquido.toFixed(2)} (${d.cortes} cortes)
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    renderizarTudo();
+    carregarDados();
+</script>
+</body>
+</html>

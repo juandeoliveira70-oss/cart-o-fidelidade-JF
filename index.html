@@ -119,4 +119,881 @@
     background: rgba(0, 0, 0, 0.25);
     display: flex;
     flex-direction: column;
-    align
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.25s ease;
+  }
+  .stamp.active {
+    border: 2px solid var(--gold);
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, rgba(212, 175, 55, 0.08) 100%);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+  }
+  .stamp.reward {
+    border-color: var(--success);
+  }
+  .stamp.reward.active {
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.28) 0%, rgba(34, 197, 94, 0.1) 100%);
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
+  }
+  .stamp-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .stamp.active .stamp-num {
+    display: none;
+  }
+  .stamp-icon {
+    display: none;
+    width: 28px;
+    height: 28px;
+    fill: var(--gold-light);
+  }
+  .stamp.active .stamp-icon {
+    display: block;
+  }
+  .stamp.reward.active .stamp-icon {
+    fill: #4ade80;
+  }
+  .stamp-tag {
+    position: absolute;
+    bottom: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #4ade80;
+    letter-spacing: 0.5px;
+  }
+  .reward-banner {
+    text-align: center;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    color: #e5e7eb;
+  }
+  .reward-banner.completed {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--success);
+    color: #86efac;
+  }
+  .rules {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .register-card {
+    background: #181b22;
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 16px;
+  }
+  .register-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+  .register-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .actions {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  button {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--gold);
+    color: #111;
+  }
+  .btn-whatsapp {
+    background: #25D366;
+    color: #0b141a;
+  }
+  .btn-image {
+    background: #262b36;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary-small {
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px;
+    margin-top: 4px;
+  }
+  .admin-panel {
+    display: none;
+    margin-top: 12px;
+    background: #181b22;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .admin-panel.open { display: block; }
+  .admin-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .field {
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  input[type="text"], input[type="tel"], input[type="password"] {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0f1115;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  input:focus { border-color: var(--gold); }
+  .admin-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .btn-add {
+    background: var(--gold);
+    color: #111;
+  }
+  .btn-remove {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+  }
+  .btn-reset {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    margin-top: 10px;
+    font-size: 12px;
+    padding: 9px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--gold);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 100;
+    text-align: center;
+    max-width: 90%;
+  }
+  .toast.show { opacity: 1; }
+  canvas { display: none; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="container">
+  <div class="card" id="loyaltyCard">
+    <div class="header">
+      <div class="badge">Cartão Fidelidade</div>
+      <h1>BARBEARIA JF</h1>
+      <div class="subtitle">1 Corte ou Indicação = 1 Ponto</div>
+    </div>
+
+    <div class="client-box">
+      <div>
+        <div class="client-label">Cliente</div>
+        <div class="client-name" id="displayClientName">Não cadastrado</div>
+        <div class="client-phone" id="displayClientPhone">Faça seu cadastro abaixo</div>
+      </div>
+      <div class="progress-pill" id="displayCounter">0 / 8</div>
+    </div>
+
+    <div class="stamps-grid" id="stampsGrid"></div>
+
+    <div class="reward-banner" id="rewardBanner">
+      Complete 8 pontos e ganhe 1 Corte Grátis!
+    </div>
+
+    <div class="rules">
+      Apresente este cartão digital no atendimento. Pontos validados exclusivamente pela equipe Barbearia JF.
+    </div>
+  </div>
+
+  <!-- Formulário de Cadastro do Cliente -->
+  <div class="register-card" id="registerSection">
+    <div class="register-title">Ative seu Cartão Fidelidade</div>
+    <div class="register-sub">Preencha seus dados para gerar seu cartão pessoal:</div>
+    <div class="field">
+      <label for="regNameInput">Seu Nome Completo</label>
+      <input type="text" id="regNameInput" placeholder="Ex: João Silva">
+    </div>
+    <div class="field">
+      <label for="regPhoneInput">Seu WhatsApp / Telefone</label>
+      <input type="tel" id="regPhoneInput" placeholder="Ex: (98) 99999-9999" oninput="formatPhoneInput(this)">
+    </div>
+    <button class="btn-primary" onclick="registerClient()">Cadastrar e Gerar Cartão</button>
+  </div>
+
+  <!-- Ações após cadastro -->
+  <div class="actions" id="cardActions" style="display:none;">
+    <button class="btn-whatsapp" onclick="shareLinkWhatsApp()">
+      Enviar / Salvar Cartão no WhatsApp
+    </button>
+    <button class="btn-image" onclick="shareCardImage()">
+      Baixar / Enviar Imagem do Cartão
+    </button>
+    <button class="btn-secondary-small" onclick="openEditRegister()">
+      Editar meu cadastro (Nome / Telefone)
+    </button>
+  </div>
+
+  <button class="btn-secondary-small" id="toggleAdminBtn" onclick="toggleAdmin()">
+    Área do Barbeiro (Admin)
+  </button>
+
+  <div class="admin-panel" id="adminPanel">
+    <div id="loginBox">
+      <div class="admin-title">Acesso Restrito - Barbearia JF</div>
+      <div class="field">
+        <label for="adminPassInput">Senha de administrador</label>
+        <input type="password" id="adminPassInput" placeholder="••••" autocomplete="off">
+      </div>
+      <button class="btn-add" onclick="unlockAdmin()">Entrar no Painel</button>
+    </div>
+
+    <div id="controlsBox" style="display:none;">
+      <div class="admin-title">
+        <span>Gerenciar Pontos</span>
+        <span style="font-size:11px; color:#4ade80;">Desbloqueado</span>
+      </div>
+      <div class="field">
+        <label for="adminNameInput">Nome do Cliente</label>
+        <input type="text" id="adminNameInput" placeholder="Nome do cliente" oninput="adminUpdateClient()">
+      </div>
+      <div class="field">
+        <label for="adminPhoneInput">Telefone do Cliente</label>
+        <input type="tel" id="adminPhoneInput" placeholder="(98) 99999-9999" oninput="formatPhoneInput(this); adminUpdateClient();">
+      </div>
+      <div class="admin-controls">
+        <button class="btn-remove" onclick="changePoints(-1)">- 1 Ponto</button>
+        <button class="btn-add" onclick="changePoints(1)">+ 1 Ponto</button>
+      </div>
+      <button class="btn-reset" onclick="resetCard()">Zerar Pontos (Novo Ciclo)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="exportCanvas" width="800" height="980"></canvas>
+
+<script>
+  const SENHA_ADMIN = "1912";
+  const TOTAL_PONTOS = 8;
+  const SUPABASE_URL = "https://egugfzpeykqsbqkbgjpo.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_WoGduP-F6gVetPLGejFnJw_zfE5UowR";
+  const TABELA_CLIENTES = "clientes";
+
+  const supabaseClient = window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+
+  let realtimeChannel = null;
+  let adminSyncTimer = null;
+
+  let state = {
+    name: "",
+    phone: "",
+    points: 0,
+    registered: false,
+    unlocked: false
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function cleanPhone(phoneStr) {
+    return (phoneStr || "").replace(/\D/g, "");
+  }
+
+  function formatPhoneFromDigits(digits) {
+    let v = (digits || "").replace(/\D/g, "").slice(0, 11);
+    if (v.length > 10) {
+      v = v.replace(/^(\d{2})(\d{5})(\d{4}).*/, "($1) $2-$3");
+    } else if (v.length > 6) {
+      v = v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3");
+    } else if (v.length > 2) {
+      v = v.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
+    } else if (v.length > 0) {
+      v = v.replace(/^(\d*)/, "($1");
+    }
+    return v;
+  }
+
+  function formatPhoneInput(input) {
+    input.value = formatPhoneFromDigits(input.value);
+  }
+
+  function saveToStorage() {
+    if (state.name) localStorage.setItem("bjf_name", state.name);
+    if (state.phone) localStorage.setItem("bjf_phone", state.phone);
+    localStorage.setItem("bjf_points", state.points);
+
+    const digits = cleanPhone(state.phone);
+    if (state.registered && (state.name || digits)) {
+      const hashStr = `#n=${encodeURIComponent(state.name)}&t=${encodeURIComponent(digits || state.phone)}&p=${state.points}`;
+      history.replaceState(null, "", hashStr);
+    }
+  }
+
+  function subscribeToClientRealtime(digits) {
+    if (!supabaseClient) return;
+
+    if (realtimeChannel) {
+      supabaseClient.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
+
+    const clean = cleanPhone(digits);
+    if (!clean) return;
+
+    realtimeChannel = supabaseClient
+      .channel(`cliente-sync-${clean}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: TABELA_CLIENTES,
+          filter: `telefone=eq.${clean}`
+        },
+        (payload) => {
+          const row = payload.new;
+          if (!row) return;
+
+          if (row.nome) state.name = row.nome;
+          state.phone = formatPhoneFromDigits(row.telefone || clean);
+          const pts = parseInt(row.pontos, 10);
+          if (!isNaN(pts)) {
+            state.points = Math.min(Math.max(pts, 0), TOTAL_PONTOS);
+          }
+          state.registered = Boolean(state.name || clean);
+          saveToStorage();
+          render();
+          showToast("Cartão atualizado em tempo real!");
+        }
+      )
+      .subscribe();
+  }
+
+  async function syncWithSupabase(digits, preferredName = null, preferredPoints = null) {
+    const clean = cleanPhone(digits);
+    if (!supabaseClient || !clean) return;
+
+    try {
+      const { data, error } = await supabaseClient
+        .from(TABELA_CLIENTES)
+        .select("telefone, nome, pontos")
+        .eq("telefone", clean)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Erro ao buscar cliente no Supabase:", error.message);
+        return;
+      }
+
+      if (data) {
+        if (preferredName && !data.nome) {
+          data.nome = preferredName;
+        }
+        state.name = data.nome || state.name || "";
+        state.phone = formatPhoneFromDigits(data.telefone || clean);
+        const pts = parseInt(data.pontos, 10);
+        if (!isNaN(pts)) {
+          state.points = Math.min(Math.max(pts, 0), TOTAL_PONTOS);
+        }
+        state.registered = Boolean(state.name || clean);
+        saveToStorage();
+        render();
+      } else {
+        const nomeFinal = (preferredName || state.name || "Cliente").trim();
+        const pontosFinal = typeof preferredPoints === "number"
+          ? Math.min(Math.max(preferredPoints, 0), TOTAL_PONTOS)
+          : state.points;
+
+        const { error: insertError } = await supabaseClient
+          .from(TABELA_CLIENTES)
+          .upsert(
+            {
+              telefone: clean,
+              nome: nomeFinal,
+              pontos: pontosFinal
+            },
+            { onConflict: "telefone" }
+          );
+
+        if (insertError) {
+          console.error("Erro ao salvar cliente no Supabase:", insertError.message);
+        }
+      }
+
+      subscribeToClientRealtime(clean);
+    } catch (err) {
+      console.error("Falha na conexão com Supabase:", err);
+    }
+  }
+
+  async function pushClientToSupabase() {
+    const clean = cleanPhone(state.phone);
+    if (!supabaseClient || !clean) return;
+
+    const nomeFinal = (state.name || "Cliente").trim();
+    const pontosFinal = Math.min(Math.max(parseInt(state.points, 10) || 0, 0), TOTAL_PONTOS);
+
+    try {
+      const { error } = await supabaseClient
+        .from(TABELA_CLIENTES)
+        .upsert(
+          {
+            telefone: clean,
+            nome: nomeFinal,
+            pontos: pontosFinal
+          },
+          { onConflict: "telefone" }
+        );
+
+      if (error) {
+        console.error("Erro ao atualizar pontos no Supabase:", error.message);
+        showToast("Erro ao sincronizar na nuvem.");
+      }
+      subscribeToClientRealtime(clean);
+    } catch (err) {
+      console.error("Erro de rede ao sincronizar:", err);
+    }
+  }
+
+  async function loadFromURLOrStorage() {
+    const hash = window.location.hash.substring(1);
+    let initialDigits = "";
+
+    if (hash) {
+      const params = new URLSearchParams(hash);
+      const n = params.get("n");
+      const t = params.get("t");
+      const p = parseInt(params.get("p"), 10);
+
+      if (n) {
+        state.name = decodeURIComponent(n);
+        state.registered = true;
+      }
+      if (t) {
+        const rawT = decodeURIComponent(t);
+        initialDigits = cleanPhone(rawT);
+        state.phone = formatPhoneFromDigits(rawT) || rawT;
+        if (initialDigits) state.registered = true;
+      }
+      if (!isNaN(p) && p >= 0 && p <= TOTAL_PONTOS) {
+        state.points = p;
+      }
+      saveToStorage();
+    } else {
+      const savedName = localStorage.getItem("bjf_name");
+      const savedPhone = localStorage.getItem("bjf_phone");
+      const savedPoints = parseInt(localStorage.getItem("bjf_points"), 10);
+
+      if (savedName) {
+        state.name = savedName;
+        state.registered = true;
+      }
+      if (savedPhone) {
+        initialDigits = cleanPhone(savedPhone);
+        state.phone = formatPhoneFromDigits(savedPhone) || savedPhone;
+        if (initialDigits) state.registered = true;
+      }
+      if (!isNaN(savedPoints)) {
+        state.points = Math.min(Math.max(savedPoints, 0), TOTAL_PONTOS);
+      }
+    }
+
+    render();
+
+    if (initialDigits) {
+      await syncWithSupabase(initialDigits, state.name, state.points);
+    }
+  }
+
+  async function registerClient() {
+    const nameVal = document.getElementById("regNameInput").value.trim();
+    const phoneVal = document.getElementById("regPhoneInput").value.trim();
+    const digits = cleanPhone(phoneVal);
+
+    if (!nameVal) {
+      showToast("Por favor, digite seu nome.");
+      return;
+    }
+    if (digits.length < 10) {
+      showToast("Digite um telefone válido com DDD.");
+      return;
+    }
+
+    state.name = nameVal;
+    state.phone = formatPhoneFromDigits(digits);
+    state.registered = true;
+    saveToStorage();
+    render();
+    showToast("Cadastro realizado! Sincronizando...");
+
+    await syncWithSupabase(digits, nameVal, state.points);
+  }
+
+  function openEditRegister() {
+    document.getElementById("regNameInput").value = state.name;
+    document.getElementById("regPhoneInput").value = state.phone;
+    document.getElementById("registerSection").style.display = "block";
+    document.getElementById("cardActions").style.display = "none";
+  }
+
+  function render() {
+    const dispName = document.getElementById("displayClientName");
+    const dispPhone = document.getElementById("displayClientPhone");
+    const regSection = document.getElementById("registerSection");
+    const cardActions = document.getElementById("cardActions");
+
+    if (state.registered && (state.name || cleanPhone(state.phone))) {
+      dispName.textContent = state.name || "Cliente";
+      dispPhone.textContent = state.phone || "Sem telefone informado";
+      regSection.style.display = "none";
+      cardActions.style.display = "flex";
+    } else {
+      dispName.textContent = "Não cadastrado";
+      dispPhone.textContent = "Preencha seu nome e telefone abaixo";
+      regSection.style.display = "block";
+      cardActions.style.display = "none";
+    }
+
+    document.getElementById("displayCounter").textContent = `${state.points} / ${TOTAL_PONTOS}`;
+
+    const adminNameEl = document.getElementById("adminNameInput");
+    const adminPhoneEl = document.getElementById("adminPhoneInput");
+    if (document.activeElement !== adminNameEl) {
+      adminNameEl.value = state.name;
+    }
+    if (document.activeElement !== adminPhoneEl) {
+      adminPhoneEl.value = state.phone;
+    }
+
+    const grid = document.getElementById("stampsGrid");
+    grid.innerHTML = "";
+
+    for (let i = 1; i <= TOTAL_PONTOS; i++) {
+      const div = document.createElement("div");
+      const isFilled = i <= state.points;
+      const isLast = i === TOTAL_PONTOS;
+      div.className = "stamp" + (isFilled ? " active" : "") + (isLast ? " reward" : "");
+
+      div.innerHTML = `
+        <span class="stamp-num">${i}</span>
+        <svg class="stamp-icon" viewBox="0 0 24 24">
+          <path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3h-3z"/>
+        </svg>
+        ${isLast ? '<span class="stamp-tag">Prêmio</span>' : ''}
+      `;
+      grid.appendChild(div);
+    }
+
+    const banner = document.getElementById("rewardBanner");
+    if (state.points >= TOTAL_PONTOS) {
+      banner.className = "reward-banner completed";
+      banner.textContent = "PARABÉNS! Você completou 8 pontos e ganhou 1 Corte Grátis!";
+    } else {
+      const falta = TOTAL_PONTOS - state.points;
+      banner.className = "reward-banner";
+      banner.textContent = falta === 1
+        ? "Falta apenas 1 ponto para o seu Corte Grátis!"
+        : `Faltam ${falta} pontos para ganhar 1 Corte Grátis!`;
+    }
+  }
+
+  function toggleAdmin() {
+    const panel = document.getElementById("adminPanel");
+    panel.classList.toggle("open");
+  }
+
+  function unlockAdmin() {
+    const passInput = document.getElementById("adminPassInput");
+    if (passInput.value === SENHA_ADMIN) {
+      state.unlocked = true;
+      passInput.value = "";
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("controlsBox").style.display = "block";
+      showToast("Modo administrador ativado!");
+    } else {
+      passInput.value = "";
+      showToast("Senha incorreta!");
+    }
+  }
+
+  function adminUpdateClient() {
+    if (!state.unlocked) return;
+    const n = document.getElementById("adminNameInput").value.trim();
+    const t = document.getElementById("adminPhoneInput").value.trim();
+    const digits = cleanPhone(t);
+
+    state.name = n;
+    state.phone = t;
+    state.registered = Boolean(n || digits);
+    saveToStorage();
+    render();
+
+    clearTimeout(adminSyncTimer);
+    if (digits.length >= 10) {
+      adminSyncTimer = setTimeout(() => {
+        syncWithSupabase(digits, n || null, state.points);
+      }, 450);
+    }
+  }
+
+  async function changePoints(delta) {
+    if (!state.unlocked) return;
+    const next = state.points + delta;
+    if (next < 0 || next > TOTAL_PONTOS) {
+      showToast(next > TOTAL_PONTOS ? "Cartão já está completo!" : "Mínimo de 0 pontos.");
+      return;
+    }
+
+    state.points = next;
+    saveToStorage();
+    render();
+    showToast(delta > 0 ? "+1 ponto adicionado!" : "1 ponto removido.");
+    await pushClientToSupabase();
+  }
+
+  async function resetCard() {
+    if (!state.unlocked) return;
+    state.points = 0;
+    saveToStorage();
+    render();
+    showToast("Cartão zerado para novo ciclo!");
+    await pushClientToSupabase();
+  }
+
+  function getShareableURL() {
+    const base = window.location.href.split("#")[0];
+    const digits = cleanPhone(state.phone);
+    if (digits) {
+      return `${base}#t=${encodeURIComponent(digits)}`;
+    }
+    return `${base}#n=${encodeURIComponent(state.name)}&t=${encodeURIComponent(state.phone)}&p=${state.points}`;
+  }
+
+  function shareLinkWhatsApp() {
+    const url = getShareableURL();
+    const isHosted = url.startsWith("http://") || url.startsWith("https://");
+    const phoneInfo = state.phone ? ` (${state.phone})` : "";
+    const msg = isHosted
+      ? `Olá! Aqui está o Cartão Fidelidade *Barbearia JF* de *${state.name || "Cliente"}*${phoneInfo} — *${state.points}/${TOTAL_PONTOS} pontos*:
+${url}`
+      : `Cartão Fidelidade *Barbearia JF* — Cliente: *${state.name || "Cliente"}*${phoneInfo} | Pontos: *${state.points}/${TOTAL_PONTOS}*.`;
+
+    if (!isHosted) {
+      showToast("Publique o arquivo no GitHub Pages para gerar o link clicável!");
+    }
+    const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, "_blank");
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  function shareCardImage() {
+    const canvas = document.getElementById("exportCanvas");
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#0f1115";
+    ctx.fillRect(0, 0, 800, 980);
+
+    ctx.fillStyle = "#181b22";
+    roundRect(ctx, 40, 40, 720, 900, 32, true, false);
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 4;
+    roundRect(ctx, 40, 40, 720, 900, 32, false, true);
+
+    ctx.fillStyle = "#f3d56b";
+    ctx.font = "bold 22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("CARTÃO FIDELIDADE", 400, 110);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 46px sans-serif";
+    ctx.fillText("BARBEARIA JF", 400, 168);
+
+    ctx.fillStyle = "#9ca3af";
+    ctx.font = "24px sans-serif";
+    ctx.fillText("1 Corte ou Indicação = 1 Ponto", 400, 212);
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+    roundRect(ctx, 80, 250, 640, 120, 20, true, false);
+    ctx.strokeStyle = "#2a2f3b";
+    ctx.lineWidth = 2;
+    roundRect(ctx, 80, 250, 640, 120, 20, false, true);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#f3d56b";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(state.name || "Cliente", 110, 302);
+
+    ctx.fillStyle = "#9ca3af";
+    ctx.font = "20px sans-serif";
+    ctx.fillText(state.phone || "Sem telefone informado", 110, 338);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#d4af37";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(`${state.points} / ${TOTAL_PONTOS}`, 690, 320);
+
+    const startX = 92;
+    const startY = 415;
+    const boxSize = 136;
+    const gap = 24;
+
+    for (let i = 1; i <= TOTAL_PONTOS; i++) {
+      const col = (i - 1) % 4;
+      const row = Math.floor((i - 1) / 4);
+      const x = startX + col * (boxSize + gap);
+      const y = startY + row * (boxSize + gap);
+      const isFilled = i <= state.points;
+      const isLast = i === TOTAL_PONTOS;
+
+      ctx.fillStyle = isFilled
+        ? (isLast ? "rgba(34, 197, 94, 0.22)" : "rgba(212, 175, 55, 0.22)")
+        : "rgba(0, 0, 0, 0.3)";
+      roundRect(ctx, x, y, boxSize, boxSize, 22, true, false);
+
+      ctx.strokeStyle = isFilled
+        ? (isLast ? "#22c55e" : "#d4af37")
+        : (isLast ? "#22c55e" : "#374151");
+      ctx.lineWidth = 3;
+      roundRect(ctx, x, y, boxSize, boxSize, 22, false, true);
+
+      ctx.textAlign = "center";
+      if (isFilled) {
+        ctx.fillStyle = isLast ? "#4ade80" : "#f3d56b";
+        ctx.font = "bold 42px sans-serif";
+        ctx.fillText("✓", x + boxSize / 2, y + 78);
+      } else {
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = "bold 26px sans-serif";
+        ctx.fillText(String(i), x + boxSize / 2, y + 74);
+      }
+
+      if (isLast) {
+        ctx.fillStyle = "#4ade80";
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText("PRÊMIO", x + boxSize / 2, y + boxSize - 14);
+      }
+    }
+
+    const completed = state.points >= TOTAL_PONTOS;
+    ctx.fillStyle = completed ? "rgba(34, 197, 94, 0.16)" : "rgba(212, 175, 55, 0.12)";
+    roundRect(ctx, 80, 745, 640, 74, 18, true, false);
+    ctx.strokeStyle = completed ? "#22c55e" : "rgba(212, 175, 55, 0.4)";
+    ctx.lineWidth = 2;
+    roundRect(ctx, 80, 745, 640, 74, 18, false, true);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = completed ? "#86efac" : "#f3d56b";
+    ctx.font = "bold 20px sans-serif";
+    const falta = TOTAL_PONTOS - state.points;
+    const bannerText = completed
+      ? "PARABÉNS! 8 pontos completos = 1 Corte Grátis!"
+      : (falta === 1 ? "Falta apenas 1 ponto para 1 Corte Grátis!" : `Faltam ${falta} pontos para ganhar 1 Corte Grátis!`);
+    ctx.fillText(bannerText, 400, 790);
+
+    ctx.fillStyle = "#9ca3af";
+    ctx.font = "18px sans-serif";
+    ctx.fillText("Barbearia JF • Pontos sincronizados na nuvem", 400, 875);
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        showToast("Não foi possível gerar a imagem.");
+        return;
+      }
+      const fileName = `cartao-fidelidade-jf-${(state.name || "cliente").toLowerCase().replace(/\s+/g, "-")}.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({
+          title: "Cartão Fidelidade - Barbearia JF",
+          files: [file]
+        }).catch(() => {});
+      } else {
+        const link = document.createElement("a");
+        link.download = fileName;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+        showToast("Imagem do cartão baixada!");
+      }
+    }, "image/png");
+  }
+
+  loadFromURLOrStorage();
+</script>
+</body>
+</html>

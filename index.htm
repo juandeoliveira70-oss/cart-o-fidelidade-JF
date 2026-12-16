@@ -995,5 +995,72 @@ ${url}`
 
   loadFromURLOrStorage();
 </script>
+  <!-- TEMA NATALINO - BARBEARIA JF -->
+<style>
+  /* Fundo e bordas com paleta Natalina sofisticada (Bordô, Verde Pinheiro e Dourado) */
+  body {
+    background: linear-gradient(135deg, #1a0505 0%, #3b0d0d 50%, #0f291e 100%) !important;
+    color: #fff8eb !important;
+  }
+
+  /* Destaque dourado para o cartão principal */
+  .card, .container, main, [class*="card"] {
+    border: 2px solid #d4af37 !important;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.25) !important;
+  }
+
+  /* Botões em vermelho natalino com detalhes dourados */
+  button {
+    background: linear-gradient(180deg, #c0392b, #96281b) !important;
+    border: 1px solid #f1c40f !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+  }
+
+  /* Faixa discreta de Feliz Natal no topo */
+  body::before {
+    content: "🎄 Edição Especial de Natal • Barbearia JF 🎅";
+    display: block;
+    text-align: center;
+    background: #d4af37;
+    color: #1a0505;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 6px 10px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Estilo dos flocos de neve */
+  .floco-neve {
+    position: fixed;
+    top: -10px;
+    color: rgba(255, 255, 255, 0.75);
+    user-select: none;
+    pointer-events: none; /* Não atrapalha o toque nos botões */
+    z-index: 9999;
+    animation: cair linear infinite;
+  }
+
+  @keyframes cair {
+    to {
+      transform: translateY(105vh);
+    }
+  }
+</style>
+
+<script>
+  // Cria flocos de neve leves sem pesar no celular do cliente
+  for (let i = 0; i < 22; i++) {
+    const floco = document.createElement("div");
+    floco.className = "floco-neve";
+    floco.innerText = "❄";
+    floco.style.left = Math.random() * 100 + "vw";
+    floco.style.fontSize = (Math.random() * 10 + 10) + "px";
+    floco.style.animationDuration = (Math.random() * 5 + 5) + "s";
+    floco.style.animationDelay = Math.random() * 5 + "s";
+    document.body.appendChild(floco);
+  }
+</script>
+
 </body>
 </html>

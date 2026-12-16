@@ -9,7 +9,6 @@
             --bg: #121212;
             --card: #1e1e1e;
             --gold: #d4af37;
-            --gold-dark: #b5952f;
             --text: #f5f5f5;
             --muted: #a0a0a0;
             --green: #2ecc71;
@@ -73,7 +72,7 @@
         <small>Comandas & Fechamento de Caixa</small>
     </header>
 
-    <div id="sync-status" class="loading">⏳ Sincronizando com a nuvem...</div>
+    <div id="sync-status" class="loading">⏳ Sincronizando...</div>
 
     <div class="tabs">
         <button id="btn-tab-comandas" class="active" onclick="mudarAba('comandas')">Comandas</button>
@@ -173,7 +172,7 @@
 <script>
     const API_URL = "https://google.com";
 
-    let state = { comandas: [], retiradas: [], fechamentos: [] };
+    let state = JSON.parse(localStorage.getItem('jf_cache')) || { comandas: [], retiradas: [], fechamentos: [] };
 
     function mudarAba(aba) {
         document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
@@ -201,7 +200,22 @@
         document.getElementById('preview-total').innerText = total.toFixed(2).replace('.', ',');
     }
 
+    function aplicarLocal(p) {
+        if (p.action === 'abrirComanda') state.comandas.push({ ...p, status: 'ABERTA', pagamento: '' });
+        if (p.action === 'fecharComanda') { const c = state.comandas.find(x => String(x.id) === String(p.id)); if (c) { c.status = 'PAGA'; c.pagamento = p.pagamento; } }
+        if (p.action === 'cancelarComanda') { const c = state.comandas.find(x => String(x.id) === String(p.id)); if (c) { c.status = 'CANCELADA'; c.pagamento = 'Sem Pagamento'; } }
+        if (p.action === 'registrarRetirada') state.retiradas.push({ ...p, status: 'ABERTO' });
+        if (p.action === 'fecharCaixa') {
+            state.fechamentos.unshift({ id: p.id, data: p.data, hora: p.hora, resumo: p.resumo });
+            state.comandas.forEach(c => { if (c.status === 'PAGA' || c.status === 'CANCELADA') c.status += '_ARQUIVADA'; });
+            state.retiradas.forEach(r => { if (r.status === 'ABERTO') r.status = 'ARQUIVADO'; });
+        }
+        localStorage.setItem('jf_cache', JSON.stringify(state));
+        renderizarTudo();
+    }
+
     async function enviarNuvem(payload) {
+        aplicarLocal(payload);
         document.getElementById('sync-status').style.display = 'block';
         try {
             await fetch(API_URL, {
@@ -210,11 +224,9 @@
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(payload)
             });
-            setTimeout(() => {
-                carregarDados();
-            }, 1200);
+            setTimeout(carregarDados, 1500);
         } catch (e) {
-            alert('Falha ao enviar para a planilha. Tente novamente.');
+            console.error(e);
             document.getElementById('sync-status').style.display = 'none';
         }
     }
@@ -224,17 +236,20 @@
         try {
             const res = await fetch(API_URL);
             const data = await res.json();
-            state.comandas = data.comandas.map(r => ({
-                id: r[0], data: r[1], hora: r[2], cliente: r[3], barbeiro: r[4],
-                servicos: JSON.parse(r[5] || '[]'), total: parseFloat(r[6] || 0), status: r[7], pagamento: r[8]
-            }));
-            state.retiradas = data.retiradas.map(r => ({
-                id: r[0], data: r[1], hora: r[2], barbeiro: r[3], valor: parseFloat(r[4] || 0), motivo: r[5], status: r[6]
-            }));
-            state.fechamentos = data.fechamentos.map(r => ({
-                id: r[0], data: r[1], hora: r[2], resumo: JSON.parse(r[3] || '{}')
-            }));
-            renderizarTudo();
+            if (data && data.comandas) {
+                state.comandas = data.comandas.map(r => ({
+                    id: r[0], data: r[1], hora: r[2], cliente: r[3], barbeiro: r[4],
+                    servicos: JSON.parse(r[5] || '[]'), total: parseFloat(r[6] || 0), status: r[7], pagamento: r[8]
+                }));
+                state.retiradas = data.retiradas.map(r => ({
+                    id: r[0], data: r[1], hora: r[2], barbeiro: r[3], valor: parseFloat(r[4] || 0), motivo: r[5], status: r[6]
+                }));
+                state.fechamentos = data.fechamentos.map(r => ({
+                    id: r[0], data: r[1], hora: r[2], resumo: JSON.parse(r[3] || '{}')
+                }));
+                localStorage.setItem('jf_cache', JSON.stringify(state));
+                renderizarTudo();
+            }
         } catch (e) {
             console.error(e);
         }
@@ -396,58 +411,4 @@
         `).join('');
 
         document.getElementById('resumo-pagamentos').innerHTML = `
-            <div class="stat-line"><span>Pix:</span><strong>R$ ${info.pagamentos.Pix.toFixed(2)}</strong></div>
-            <div class="stat-line"><span>Dinheiro:</span><strong>R$ ${info.pagamentos.Dinheiro.toFixed(2)}</strong></div>
-            <div class="stat-line"><span>Cartão:</span><strong>R$ ${info.pagamentos.Cartão.toFixed(2)}</strong></div>
-        `;
-
-        const histDia = document.getElementById('historico-dia');
-        const movs = state.comandas.filter(c => c.status === 'PAGA' || c.status === 'CANCELADA');
-        const rets = state.retiradas.filter(r => r.status === 'ABERTO');
-        histDia.innerHTML = '';
-
-        movs.forEach(c => {
-            const isCanc = c.status === 'CANCELADA';
-            histDia.innerHTML += `
-                <div class="comanda-card ${isCanc ? 'cancelada' : 'paga'}">
-                    <div class="card-top">
-                        <span>${c.cliente} (${c.barbeiro})</span>
-                        <span>${isCanc ? 'COMANDA CANCELADA' : 'R$ ' + c.total.toFixed(2)}</span>
-                    </div>
-                    <div class="card-sub">${c.servicos.map(s => s.nome).join(', ')} • ${isCanc ? 'Sem Pagamento' : c.pagamento} • ${c.hora}</div>
-                </div>
-            `;
-        });
-
-        rets.forEach(r => {
-            histDia.innerHTML += `
-                <div class="comanda-card cancelada">
-                    <div class="card-top">
-                        <span>💸 Retirada (${r.barbeiro})</span>
-                        <span style="color:var(--red);">- R$ ${r.valor.toFixed(2)}</span>
-                    </div>
-                    <div class="card-sub">Motivo: ${r.motivo} • ${r.hora}</div>
-                </div>
-            `;
-        });
-
-        const fechEl = document.getElementById('historico-fechamentos');
-        fechEl.innerHTML = state.fechamentos.length ? '' : '<p style="color:var(--muted);">Nenhum fechamento registrado ainda.</p>';
-        state.fechamentos.forEach(f => {
-            const j = f.resumo.Juan || { liquido: 0, cortes: 0 };
-            const d = f.resumo.Diego || { liquido: 0, cortes: 0 };
-            fechEl.innerHTML += `
-                <div class="comanda-card paga">
-                    <div class="card-top"><span>📅 Fechamento ${f.data} às ${f.hora}</span></div>
-                    <div class="card-sub">
-                        Juan: R$ ${j.liquido.toFixed(2)} (${j.cortes} cortes) | Diego: R$ ${d.liquido.toFixed(2)} (${d.cortes} cortes)
-                    </div>
-                </div>
-            `;
-        });
-    }
-
-    carregarDados();
-</script>
-</body>
-</html>
+            <div class="stat-line"><span>Pix:</span><strong>R$ ${i

@@ -34,7 +34,6 @@
             width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #262626; color: #fff; font-size: 1rem; margin-bottom: 14px;
         }
 
-        /* Lista Vertical de Serviços */
         .service-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
         .service-item {
             display: flex; align-items: center; justify-content: space-between;
@@ -172,7 +171,7 @@
 </div>
 
 <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxp7YgVLnxPmmJcoyNWXZgCPi2lEYVqPZksYSYwSRXa1vSoGYN7Wl48d09VV9B3rwI/exec";
+    const API_URL = "https://google.com";
 
     let state = { comandas: [], retiradas: [], fechamentos: [] };
 
@@ -207,13 +206,17 @@
         try {
             await fetch(API_URL, {
                 method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(payload)
             });
-            await carregarDados();
+            setTimeout(() => {
+                carregarDados();
+            }, 1200);
         } catch (e) {
-            alert('Erro ao conectar com a nuvem. Verifique a internet.');
+            alert('Falha ao enviar para a planilha. Tente novamente.');
+            document.getElementById('sync-status').style.display = 'none';
         }
-        document.getElementById('sync-status').style.display = 'none';
     }
 
     async function carregarDados() {

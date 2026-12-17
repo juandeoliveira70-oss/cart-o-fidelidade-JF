@@ -1,468 +1,1516 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Barbearia JF - Controle de Caixa</title>
   <style>
     :root {
-      --bg: #120e0c;
-      --card: #1e1815;
-      --panel: #28201c;
-      --border: #3e312a;
+      --bg-dark: #0d0d0d;
+      --bg-card: #171614;
+      --bg-elevated: #211f1c;
       --gold: #d4af37;
-      --green: #2e7d32;
-      --red: #c62828;
-      --wpp: #25d366;
-      --text: #f5efe6;
-      --muted: #b0a396;
+      --gold-light: #f3d06b;
+      --gold-dark: #9e7e1b;
+      --text-main: #f5f2eb;
+      --text-muted: #a69f91;
+      --red-barber: #b22222;
+      --blue-barber: #1c3d6e;
+      --green-ok: #2ecc71;
+      --danger: #e74c3c;
+      --border-gold: rgba(212, 175, 55, 0.35);
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); margin: 0; padding: 12px; }
-    .wrap { max-width: 720px; margin: 0 auto; }
-    .stripe {
-      height: 10px;
-      background: repeating-linear-gradient(45deg, #b71c1c, #b71c1c 14px, #f5f5f5 14px, #f5f5f5 28px, #0d47a1 28px, #0d47a1 42px, #f5f5f5 42px, #f5f5f5 56px);
-      border-radius: 12px 12px 0 0;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    header {
-      background: var(--card); border: 1px solid var(--border); border-top: none;
-      border-radius: 0 0 12px 12px; padding: 14px; text-align: center; margin-bottom: 12px;
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at top, rgba(212, 175, 55, 0.08), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 8px);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 40px;
     }
-    header h1 { margin: 0; color: var(--gold); font-size: 24px; letter-spacing: 2px; text-transform: uppercase; font-family: Georgia, serif; }
-    header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .tab {
-      padding: 12px; background: var(--card); border: 2px solid var(--border); color: var(--muted);
-      border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; text-transform: uppercase;
+
+    /* Faixa Barber Pole */
+    .barber-pole-stripe {
+      height: 7px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #b22222,
+        #b22222 12px,
+        #f5f2eb 12px,
+        #f5f2eb 24px,
+        #1c3d6e 24px,
+        #1c3d6e 36px,
+        #f5f2eb 36px,
+        #f5f2eb 48px
+      );
+      background-size: 68px 68px;
+      animation: barberMove 3s linear infinite;
     }
-    .tab.active { background: var(--gold); color: #120e0c; border-color: var(--gold); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .title {
-      font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase;
-      letter-spacing: 1px; margin: 0 0 10px; display: block; border-bottom: 1px solid var(--border); padding-bottom: 5px;
+
+    @keyframes barberMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 68px 0; }
     }
-    input, select {
-      width: 100%; padding: 11px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 8px; color: var(--text); font-size: 15px;
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
     }
-    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .gsrv { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .opt {
-      background: var(--panel); border: 2px solid var(--border); color: var(--text);
-      padding: 11px 6px; border-radius: 10px; cursor: pointer; text-align: center; font-weight: 700; font-size: 14px;
+
+    /* Cabeçalho Vintage Barbearia */
+    .header {
+      position: relative;
+      background: linear-gradient(180deg, #1e1c18 0%, #131210 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 20px 16px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65), inset 0 0 0 4px rgba(212, 175, 55, 0.12);
     }
-    .opt small { display: block; color: var(--gold); font-size: 13px; margin-top: 3px; }
-    .opt.active { background: var(--gold); color: #120e0c; border-color: #fff; }
-    .opt.active small { color: #120e0c; font-weight: 800; }
-    .chk {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+
+    .corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--gold-light);
+      border-style: solid;
     }
-    .tot { font-size: 22px; font-weight: 800; color: #66bb6a; display: block; text-align: right; }
-    .btn {
-      width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 15px;
-      font-weight: 700; cursor: pointer; text-transform: uppercase; color: #fff;
+    .corner.tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+
+    .emblem {
+      font-size: 22px;
+      letter-spacing: 6px;
+      color: var(--gold);
+      margin-bottom: 4px;
     }
-    .bgreen { background: var(--green); }
-    .bred { background: var(--red); }
-    .bgold { background: var(--gold); color: #120e0c; font-weight: 800; }
-    .bwpp { background: var(--wpp); color: #0b141a; font-weight: 800; margin-top: 8px; }
-    .item { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 10px; padding: 11px; margin-bottom: 8px; }
-    .item.finalizado { border-left-color: #66bb6a; }
-    .item.cancelado { border-left-color: #ef5350; opacity: 0.8; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .bdg { padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fff; }
-    .b-and { background: #b28704; }
-    .b-fin { background: var(--green); }
-    .b-can { background: var(--red); }
-    .acts { display: flex; gap: 8px; margin-top: 8px; }
-    .bsm { flex: 1; padding: 8px; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; color: #fff; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .sbox { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px; text-align: center; }
-    .sbox small { color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px; }
-    .sbox strong { font-size: 15px; color: var(--gold); }
-    .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .sgrid input.full { grid-column: 1 / -1; }
-    .hcard { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
-    .hcard h4 { margin: 0 0 6px; color: var(--gold); font-size: 14px; }
-    .hsub { font-size: 12px; color: var(--muted); margin-top: 6px; padding-left: 8px; border-left: 2px solid var(--border); }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
-    .mbox { background: var(--card); border: 1px solid var(--gold); border-radius: 12px; padding: 18px; width: 100%; max-width: 350px; }
-    .mbox h3 { margin: 0 0 12px; color: var(--gold); text-align: center; }
+
+    .header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .header .subtitle {
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .unit-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Seletor de Unidade */
+    .unit-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .unit-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .unit-btn.active {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: #111;
+      border-color: var(--gold-light);
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+    }
+
+    /* Abas Principais */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tabs.single-tab {
+      grid-template-columns: 1fr;
+    }
+
+    .tab-btn {
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: #111;
+      border-color: var(--gold-light);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+    }
+
+    .responsible-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+
+    .responsible-box strong {
+      color: var(--gold-light);
+    }
+
+    .role-tag {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    /* Grade de Serviços */
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .service-btn {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 12px 10px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .service-btn.selected {
+      background: rgba(212, 175, 55, 0.18);
+      border: 1.5px solid var(--gold-light);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+    }
+
+    .service-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .service-price {
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Pagamento */
+    .payment-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pay-btn {
+      padding: 10px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .pay-btn.active {
+      border-color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--gold-light);
+    }
+
+    /* Barra Total e Iniciar */
+    .summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #11100e;
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .summary-bar .selected-list {
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 65%;
+    }
+
+    .summary-bar .total-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+      color: #111;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .alert-inline {
+      display: none;
+      background: rgba(231, 76, 60, 0.16);
+      border: 1px solid var(--danger);
+      color: #ff8b80;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    /* Lista Atendimentos */
+    .order-item {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .order-item.finished {
+      border-left: 4px solid var(--green-ok);
+    }
+
+    .order-item.canceled {
+      border-left: 4px solid var(--danger);
+      opacity: 0.78;
+    }
+
+    .order-item.ongoing {
+      border-left: 4px solid var(--gold);
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .order-client {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .order-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .order-reason {
+      font-size: 12px;
+      color: #ff9c92;
+      background: rgba(231, 76, 60, 0.12);
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .status-ongoing { background: rgba(212,175,55,0.2); color: var(--gold-light); }
+    .status-finished { background: rgba(46,204,113,0.18); color: var(--green-ok); }
+    .status-canceled { background: rgba(231,76,60,0.18); color: #ff8b80; }
+
+    .order-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-finish {
+      padding: 9px;
+      border-radius: 8px;
+      border: none;
+      background: var(--green-ok);
+      color: #0b2615;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-cancel-open {
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--danger);
+      background: transparent;
+      color: #ff8b80;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Fechamento de Caixa */
+    .top-actions-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-elevated);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .kpi-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-box strong {
+      font-size: 14px;
+      color: var(--gold-light);
+    }
+
+    .person-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-gold);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .person-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--gold-light);
+    }
+
+    .person-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .person-row.final {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.3);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .monthly-box {
+      background: linear-gradient(135deg, rgba(212,175,55,0.14), rgba(20,19,17,0.95));
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .monthly-cycle-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .btn-outline-gold {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px dashed var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: #25d366;
+      color: #072914;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #1a1815;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+    }
+
+    .modal-box h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-modal-cancel {
+      padding: 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+      padding: 11px;
+      border-radius: 9px;
+      border: none;
+      background: var(--gold);
+      color: #111;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 14px 0;
+    }
+
+    .sangria-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 8px 10px;
+      background: #141311;
+      border-radius: 8px;
+      margin-top: 6px;
+      border-left: 3px solid var(--danger);
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="stripe"></div>
-  <header>
-    <h1>Barbearia JF</h1>
-    <p>Cortes Clássicos • Controle de Caixa</p>
-  </header>
+  <div class="barber-pole-stripe"></div>
 
-  <div class="tabs">
-    <button type="button" class="tab active" id="tAt" onclick="goAtend()">Atendimento</button>
-    <button type="button" class="tab" id="tFe" onclick="askPass()">Fechamento de Caixa 🔒</button>
-  </div>
+  <div class="container">
+    <!-- Cabeçalho -->
+    <div class="header">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <div class="emblem">✂ 💈 🪒</div>
+      <h1>Barbearia JF</h1>
+      <div class="subtitle">Cortes Clássicos • Controle de Caixa</div>
+      <div class="unit-badge" id="activeUnitBadge">Unidade: Matriz • Responsável: Juan</div>
+    </div>
 
-  <div id="pAtend">
-    <div class="card">
-      <span class="title">1. Cliente e Barbeiro</span>
-      <div style="margin-bottom:10px"><input type="text" id="cNome" placeholder="Nome do Cliente (ex: Carlos)"></div>
-      <div class="g2">
-        <button type="button" class="opt active" onclick="setBarb('Juan',this)">Juan</button>
-        <button type="button" class="opt" onclick="setBarb('Diego',this)">Diego</button>
+    <!-- Seletor de Unidade (oculto no link exclusivo da Filial) -->
+    <div class="unit-switcher" id="unitSwitcher">
+      <button type="button" class="unit-btn active" id="btnUnitMatriz" onclick="switchUnit('matriz')">💈 Matriz (Juan)</button>
+      <button type="button" class="unit-btn" id="btnUnitFilial" onclick="switchUnit('filial')">✂️ Filial (Diego)</button>
+    </div>
+
+    <!-- Abas -->
+    <div class="tabs" id="mainTabs">
+      <button type="button" class="tab-btn active" id="tabBtnAtendimento" onclick="showTab('atendimento')">Atendimento</button>
+      <button type="button" class="tab-btn" id="tabBtnFechamento" onclick="requestFechamento()">Fechamento de Caixa 🔒</button>
+    </div>
+
+    <!-- TELA 1: ATENDIMENTO -->
+    <div id="viewAtendimento">
+      <div class="card">
+        <div class="card-title">
+          <span>1. Cliente e Responsável</span>
+        </div>
+
+        <label for="clientName">Nome do Cliente</label>
+        <input type="text" id="clientName" placeholder="Digite o nome do cliente..." autocomplete="off" />
+
+        <label>Barbeiro Responsável da Unidade</label>
+        <div class="responsible-box">
+          <strong id="fixedBarberName">Juan</strong>
+          <span class="role-tag" id="fixedBarberRole">Proprietário • Matriz</span>
+        </div>
       </div>
-      <span class="title">2. Serviços (toque para somar)</span>
-      <div class="gsrv" id="boxSrv"></div>
-      <div class="chk">
-        <div style="flex:1;min-width:130px">
-          <small style="color:var(--muted);display:block;margin-bottom:4px">Pagamento:</small>
-          <select id="pgto">
-            <option value="Pix">Pix</option>
-            <option value="Dinheiro">Dinheiro</option>
-            <option value="Cartão">Cartão</option>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Serviços (toque para somar)</span>
+        </div>
+
+        <div class="services-grid" id="servicesGrid"></div>
+
+        <label>Forma de Pagamento</label>
+        <div class="payment-row" id="paymentRow">
+          <button type="button" class="pay-btn active" data-pay="Pix" onclick="selectPayment(this)">Pix</button>
+          <button type="button" class="pay-btn" data-pay="Dinheiro" onclick="selectPayment(this)">Dinheiro</button>
+          <button type="button" class="pay-btn" data-pay="Cartão" onclick="selectPayment(this)">Cartão</button>
+        </div>
+
+        <div class="summary-bar">
+          <div class="selected-list" id="selectedServicesText">Nenhum serviço selecionado</div>
+          <div class="total-val" id="selectedTotalText">R$ 0,00</div>
+        </div>
+
+        <div class="alert-inline" id="startAlert"></div>
+
+        <button type="button" class="btn-primary" onclick="startOrder()">Iniciar Atendimento</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Atendimentos do Turno (<span id="unitOrdersLabel">Matriz</span>)</span>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+
+    <!-- TELA 2: FECHAMENTO DE CAIXA (EXCLUSIVO MATRIZ / DONO JUAN) -->
+    <div id="viewFechamento" class="hidden">
+      <!-- Faturamento Bruto Mensal Consolidado -->
+      <div class="monthly-box">
+        <div class="card-title" style="border-bottom-color: rgba(212,175,55,0.35);">
+          <span>📅 Faturamento Bruto Mensal</span>
+        </div>
+        <div class="monthly-cycle-note" id="monthlyCycleInfo"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span>Matriz (Mês)</span>
+            <strong id="monthMatrizVal">R$ 0,00</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Filial (Mês)</span>
+            <strong id="monthFilialVal">R$ 0,00</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Total Empresa</span>
+            <strong id="monthTotalVal">R$ 0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo do Turno Geral -->
+      <div class="card">
+        <div class="card-title">
+          <span>Resumo do Turno (Todas as Lojas)</span>
+          <div class="top-actions-row">
+            <button type="button" class="btn-small" onclick="renderFechamento()">Atualizar</button>
+            <button type="button" class="btn-small" onclick="lockFechamento()">Bloquear 🔒</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span>Valor Bruto</span>
+            <strong id="kpiBruto">R$ 0,00</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Sangrias</span>
+            <strong id="kpiSangrias">R$ 0,00</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Líquido Caixa</span>
+            <strong id="kpiLiquido">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <!-- Detalhamento Juan (Dono) -->
+        <div class="person-card">
+          <div class="person-header">
+            <span>👑 Juan (Proprietário • Matriz)</span>
+            <span class="role-tag">100% Produção</span>
+          </div>
+          <div class="person-row">
+            <span>Cortes Finalizados (Bruto):</span>
+            <span id="juanBruto">R$ 0,00</span>
+          </div>
+          <div class="person-row">
+            <span>Sangrias Solicitadas por Juan:</span>
+            <span id="juanSangria" style="color:#ff8b80;">- R$ 0,00</span>
+          </div>
+          <div class="person-row final">
+            <span>Líquido Juan (Produção):</span>
+            <span id="juanLiquido" style="color:var(--gold-light);">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Detalhamento Diego (Colaborador) -->
+        <div class="person-card">
+          <div class="person-header">
+            <span>✂️ Diego (Colaborador • Filial)</span>
+            <span class="role-tag">Comissão 50%</span>
+          </div>
+          <div class="person-row">
+            <span>Cortes Finalizados (Bruto):</span>
+            <span id="diegoBruto">R$ 0,00</span>
+          </div>
+          <div class="person-row">
+            <span>Comissão (50%):</span>
+            <span id="diegoComissao">R$ 0,00</span>
+          </div>
+          <div class="person-row">
+            <span>Sangrias Solicitadas por Diego:</span>
+            <span id="diegoSangria" style="color:#ff8b80;">- R$ 0,00</span>
+          </div>
+          <div class="person-row final">
+            <span>Líquido a Receber (Diego):</span>
+            <span id="diegoLiquido" style="color:var(--green-ok);">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Sangria sob Solicitação -->
+        <button type="button" class="btn-outline-gold" id="btnToggleSangria" onclick="toggleSangriaForm()">
+          + Solicitar Retirada (Sangria)
+        </button>
+
+        <div id="sangriaFormBox" class="hidden" style="background:#141311; padding:12px; border-radius:10px; border:1px solid var(--border-gold); margin-bottom:12px;">
+          <label for="sangriaWho">Quem solicitou a sangria?</label>
+          <select id="sangriaWho">
+            <option value="Diego">Diego (Desconta dos 50% do Diego)</option>
+            <option value="Juan">Juan (Desconta do Juan)</option>
+            <option value="Caixa">Caixa / Barbearia (Despesa Geral)</option>
           </select>
+
+          <label for="sangriaValue">Valor da Retirada (R$)</label>
+          <input type="number" id="sangriaValue" step="0.01" min="0.01" placeholder="Ex: 20.00" />
+
+          <label for="sangriaReason">Motivo da Sangria</label>
+          <input type="text" id="sangriaReason" placeholder="Ex: Vale solicitado, lanche, produto..." />
+
+          <div class="alert-inline" id="sangriaAlert"></div>
+
+          <button type="button" class="btn-primary" onclick="registerSangria()">Registrar Retirada (Sangria)</button>
         </div>
-        <div style="text-align:right">
-          <small id="lblSrv" style="color:var(--muted);display:block">Nenhum serviço</small>
-          <span class="tot" id="lblTot">R$ 0,00</span>
+
+        <div id="sangriasList"></div>
+
+        <!-- Link Exclusivo Filial -->
+        <button type="button" class="btn-outline-gold" style="margin-top:12px;" onclick="copyFilialLink()">
+          🔗 Copiar Link Exclusivo da Filial (Diego)
+        </button>
+        <div id="copyFeedback" style="display:none; text-align:center; font-size:12px; color:var(--green-ok); margin-bottom:8px;">
+          Link exclusivo da Filial copiado! Envie para o Diego.
         </div>
+
+        <button type="button" class="btn-whatsapp" onclick="closeTurnAndWhatsApp()">
+          Fechar Turno e Enviar Resumo WhatsApp
+        </button>
       </div>
-      <button type="button" class="btn bgreen" onclick="startAtend()">Iniciar Atendimento</button>
-    </div>
 
-    <div class="card">
-      <span class="title">Atendimentos do Turno</span>
-      <div id="listTurno"></div>
-    </div>
-  </div>
-
-  <div id="pFech" style="display:none">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px">
-        <span style="font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase">Resumo do Turno</span>
-        <div style="display:flex;gap:6px">
-          <button type="button" onclick="calcFech()" style="background:#1565c0;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">Atualizar</button>
-          <button type="button" onclick="lockFech()" style="background:#444;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">Bloquear 🔒</button>
+      <!-- Histórico de Fechamentos -->
+      <div class="card">
+        <div class="card-title">
+          <span>Histórico Detalhado de Fechamentos</span>
         </div>
+        <div id="historyList"></div>
       </div>
-      <div class="stats">
-        <div class="sbox"><small>Valor Bruto</small><strong id="fBruto">R$ 0,00</strong></div>
-        <div class="sbox"><small>Sangrias</small><strong id="fSang" style="color:#ef5350">R$ 0,00</strong></div>
-        <div class="sbox"><small>Líquido</small><strong id="fLiq" style="color:#66bb6a">R$ 0,00</strong></div>
-      </div>
-      <div class="g2">
-        <div class="sbox"><small>Juan (Bruto / Líq.)</small><strong id="fJuan" style="font-size:13px">R$ 0,00 / R$ 0,00</strong></div>
-        <div class="sbox"><small>Diego (Bruto / Líq.)</small><strong id="fDiego" style="font-size:13px">R$ 0,00 / R$ 0,00</strong></div>
-      </div>
-
-      <span class="title" style="margin-top:12px">Retirar Sangria</span>
-      <div class="sgrid">
-        <select id="sResp">
-          <option value="Juan">Juan</option>
-          <option value="Diego">Diego</option>
-          <option value="Caixa / Barbearia">Caixa / Barbearia</option>
-        </select>
-        <input type="text" id="sVal" placeholder="Valor (ex: 20,00)">
-        <input type="text" id="sMot" class="full" placeholder="Justificativa da retirada">
-      </div>
-      <button type="button" class="btn bred" style="padding:11px;font-size:13px" onclick="addSang()">Registrar Retirada (Sangria)</button>
-      <div id="listSang" style="margin-top:10px"></div>
-
-      <button type="button" class="btn bgold" style="margin-top:14px" onclick="closeBox()">Fechar Caixa e Enviar WhatsApp</button>
-    </div>
-
-    <div class="card">
-      <span class="title">Histórico Detalhado de Fechamentos</span>
-      <div id="listHist"></div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="mPass">
-  <div class="mbox">
-    <h3>Acesso Restrito</h3>
-    <input type="password" id="iPass" placeholder="Senha" onkeydown="if(event.key==='Enter')checkPass()">
-    <div class="acts">
-      <button type="button" class="bsm" style="background:#555" onclick="closeMod('mPass')">Cancelar</button>
-      <button type="button" class="bsm bgreen" onclick="checkPass()">Entrar</button>
+  <div class="barber-pole-stripe" style="position:fixed; bottom:0; left:0; z-index:50;"></div>
+
+  <!-- MODAL SENHA FECHAMENTO -->
+  <div class="modal-backdrop" id="passwordModal">
+    <div class="modal-box">
+      <h3>🔒 Acesso Restrito</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+        Área exclusiva do proprietário (Juan). Digite a senha para acessar o fechamento de todas as barbearias.
+      </p>
+      <input type="password" id="adminPasswordInput" placeholder="Digite a senha..." inputmode="numeric" />
+      <div class="alert-inline" id="passwordError">Senha incorreta. Tente novamente.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closePasswordModal()">Cancelar</button>
+        <button type="button" class="btn-modal-confirm" onclick="verifyPassword()">Entrar</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="mCanc">
-  <div class="mbox">
-    <h3>Cancelar Atendimento</h3>
-    <input type="text" id="iCanc" placeholder="Justificativa do cancelamento">
-    <div class="acts">
-      <button type="button" class="bsm" style="background:#555" onclick="closeMod('mCanc')">Voltar</button>
-      <button type="button" class="bsm bred" onclick="confCanc()">Confirmar</button>
+  <!-- MODAL CANCELAR ATENDIMENTO -->
+  <div class="modal-backdrop" id="cancelModal">
+    <div class="modal-box">
+      <h3>Cancelar Atendimento</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+        Informe obrigatoriamente o motivo da desistência ou cancelamento:
+      </p>
+      <input type="text" id="cancelReasonInput" placeholder="Ex: Cliente desistiu, horário..." />
+      <div class="alert-inline" id="cancelError">Digite a justificativa antes de confirmar.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeCancelModal()">Voltar</button>
+        <button type="button" class="btn-modal-confirm" onclick="confirmCancelOrder()">Confirmar</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-const WPP = '5598988754237';
-const PASS = '1912';
-const SRVS = [
-  { id: 'c20', n: 'Corte', p: 20 },
-  { id: 'c15', n: 'Corte (R$ 15)', p: 15 },
-  { id: 'bar', n: 'Barba', p: 10 },
-  { id: 'sob', n: 'Sobrancelha', p: 5 },
-  { id: 'pig', n: 'Pigmentação', p: 10 },
-  { id: 'luz', n: 'Luzes', p: 85 },
-  { id: 'nev', n: 'Nevou', p: 85 }
-];
+  <script>
+    const ADMIN_PASS = "1912";
+    const STORAGE_KEY = "barbearia_jf_caixa_v1";
 
-let barb = 'Juan';
-let sel = [];
-let open = false;
-let cid = null;
+    const SERVICES = [
+      { id: "corte", name: "Corte", price: 20 },
+      { id: "barba", name: "Barba", price: 10 },
+      { id: "sobrancelha", name: "Sobrancelha", price: 5 },
+      { id: "pigmentacao", name: "Pigmentação", price: 10 },
+      { id: "luzes", name: "Luzes", price: 85 },
+      { id: "nevou", name: "Nevou", price: 85 }
+    ];
 
-let atends = JSON.parse(localStorage.getItem('jf_at')) || [];
-let sangs = JSON.parse(localStorage.getItem('jf_sg')) || [];
-let hists = JSON.parse(localStorage.getItem('jf_hs')) || [];
+    let selectedServiceIds = [];
+    let selectedPayment = "Pix";
+    let currentUnit = "matriz";
+    let isLockedToFilial = false;
+    let isFechamentoUnlocked = false;
+    let pendingCancelOrderId = null;
 
-const fmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
-const save = () => {
-  localStorage.setItem('jf_at', JSON.stringify(atends));
-  localStorage.setItem('jf_sg', JSON.stringify(sangs));
-  localStorage.setItem('jf_hs', JSON.stringify(hists));
-};
+    let appData = loadData();
 
-function drawSrvs() {
-  document.getElementById('boxSrv').innerHTML = SRVS.map(s =>
-    `<button type="button" class="opt" id="s-${s.id}" onclick="togSrv('${s.id}')">${s.n}<small>${fmt(s.p)}</small></button>`
-  ).join('');
-}
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            sangrias: Array.isArray(parsed.sangrias) ? parsed.sangrias : [],
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch (e) {}
+      return { orders: [], sangrias: [], history: [] };
+    }
 
-function setBarb(n, el) {
-  barb = n;
-  document.querySelectorAll('.g2 .opt').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-}
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
 
-function togSrv(id) {
-  const it = SRVS.find(x => x.id === id);
-  const ix = sel.findIndex(x => x.id === id);
-  const bt = document.getElementById('s-' + id);
-  if (ix > -1) {
-    sel.splice(ix, 1);
-    bt.classList.remove('active');
-  } else {
-    sel.push(it);
-    bt.classList.add('active');
-  }
-  document.getElementById('lblTot').innerText = fmt(sel.reduce((a, b) => a + b.p, 0));
-  document.getElementById('lblSrv').innerText = sel.map(x => x.n).join(' + ') || 'Nenhum serviço';
-}
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
 
-function startAtend() {
-  const cli = document.getElementById('cNome').value.trim();
-  if (!cli) return alert('Digite o nome do cliente.');
-  if (!sel.length) return alert('Selecione pelo menos um serviço.');
-  atends.unshift({
-    id: Date.now(),
-    cli,
-    barb,
-    srv: sel.map(x => x.n).join(' + '),
-    pg: document.getElementById('pgto').value,
-    val: sel.reduce((a, b) => a + b.p, 0),
-    hr: new Date().toTimeString().slice(0, 5),
-    st: 'andamento',
-    mot: ''
-  });
-  save();
-  document.getElementById('cNome').value = '';
-  sel = [];
-  document.querySelectorAll('.gsrv .opt').forEach(b => b.classList.remove('active'));
-  document.getElementById('lblTot').innerText = 'R$ 0,00';
-  document.getElementById('lblSrv').innerText = 'Nenhum serviço';
-  drawTurno();
-  if (open) calcFech();
-}
+    // Calcula o primeiro dia útil do mês atual (ignorando sábado=6 e domingo=0)
+    function getFirstBusinessDayOfMonth(refDate) {
+      const year = refDate.getFullYear();
+      const month = refDate.getMonth();
+      let d = new Date(year, month, 1, 0, 0, 0, 0);
+      while (d.getDay() === 0 || d.getDay() === 6) {
+        d.setDate(d.getDate() + 1);
+      }
+      return d;
+    }
 
-function finAtend(id) {
-  const a = atends.find(x => x.id === id);
-  if (a) {
-    a.st = 'finalizado';
-    save();
-    drawTurno();
-    if (open) calcFech();
-  }
-}
+    function getCurrentMonthlyCycleStart() {
+      const now = new Date();
+      const firstBizThisMonth = getFirstBusinessDayOfMonth(now);
+      if (now >= firstBizThisMonth) {
+        return firstBizThisMonth;
+      }
+      const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      return getFirstBusinessDayOfMonth(prevMonthDate);
+    }
 
-function opCanc(id) {
-  cid = id;
-  document.getElementById('iCanc').value = '';
-  document.getElementById('mCanc').style.display = 'flex';
-}
+    function checkUrlLockMode() {
+      const params = new URLSearchParams(window.location.search);
+      const hash = (window.location.hash || "").toLowerCase();
+      if (params.get("unidade") === "filial" || hash.includes("filial")) {
+        isLockedToFilial = true;
+        currentUnit = "filial";
+        document.getElementById("unitSwitcher").classList.add("hidden");
+        document.getElementById("tabBtnFechamento").classList.add("hidden");
+        document.getElementById("mainTabs").classList.add("single-tab");
+      }
+    }
 
-function confCanc() {
-  const m = document.getElementById('iCanc').value.trim();
-  if (!m) return alert('Informe a justificativa.');
-  const a = atends.find(x => x.id === cid);
-  if (a) {
-    a.st = 'cancelado';
-    a.mot = m;
-    save();
-    drawTurno();
-    if (open) calcFech();
-  }
-  closeMod('mCanc');
-}
+    function switchUnit(unit) {
+      if (isLockedToFilial) return;
+      currentUnit = unit;
+      isFechamentoUnlocked = false;
 
-function drawTurno() {
-  const b = document.getElementById('listTurno');
-  if (!atends.length) {
-    b.innerHTML = '<p style="color:var(--muted);text-align:center;font-size:13px">Nenhum atendimento no turno.</p>';
-    return;
-  }
-  b.innerHTML = atends.map(a => {
-    const l = a.st === 'andamento' ? 'Em Andamento' : (a.st === 'finalizado' ? 'Finalizado' : 'Cancelado');
-    const c = a.st === 'andamento' ? 'b-and' : (a.st === 'finalizado' ? 'b-fin' : 'b-can');
-    const ac = a.st === 'andamento'
-      ? `<div class="acts"><button type="button" class="bsm bgreen" onclick="finAtend(${a.id})">Finalizar Atendimento</button><button type="button" class="bsm bred" onclick="opCanc(${a.id})">Cancelar</button></div>`
-      : '';
-    const mt = a.st === 'cancelado'
-      ? `<div style="color:#ef5350;font-size:12px;margin-top:4px">Motivo: ${a.mot}</div>`
-      : '';
-    return `<div class="item ${a.st}"><div class="top"><strong style="color:var(--gold)">${a.cli} • ${a.barb}</strong><span class="bdg ${c}">${l}</span></div><div style="font-size:13px">${a.srv}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">${a.hr} • ${a.pg} • <strong style="color:#66bb6a">${fmt(a.val)}</strong></div>${mt}${ac}</div>`;
-  }).join('');
-}
+      document.getElementById("btnUnitMatriz").classList.toggle("active", unit === "matriz");
+      document.getElementById("btnUnitFilial").classList.toggle("active", unit === "filial");
 
-function goAtend() {
-  document.getElementById('pAtend').style.display = 'block';
-  document.getElementById('pFech').style.display = 'none';
-  document.getElementById('tAt').classList.add('active');
-  document.getElementById('tFe').classList.remove('active');
-}
+      if (unit === "filial") {
+        document.getElementById("tabBtnFechamento").classList.add("hidden");
+        document.getElementById("mainTabs").classList.add("single-tab");
+        showTab("atendimento");
+      } else {
+        document.getElementById("tabBtnFechamento").classList.remove("hidden");
+        document.getElementById("mainTabs").classList.remove("single-tab");
+      }
 
-function askPass() {
-  if (open) goFech();
-  else {
-    document.getElementById('iPass').value = '';
-    document.getElementById('mPass').style.display = 'flex';
-    setTimeout(() => document.getElementById('iPass').focus(), 100);
-  }
-}
+      updateUnitLabels();
+      renderOrders();
+    }
 
-function checkPass() {
-  if (document.getElementById('iPass').value === PASS) {
-    open = true;
-    closeMod('mPass');
-    goFech();
-  } else {
-    alert('Senha incorreta.');
-  }
-}
+    function updateUnitLabels() {
+      const isMatriz = currentUnit === "matriz";
+      const unitName = isMatriz ? "Matriz" : "Filial";
+      const barberName = isMatriz ? "Juan" : "Diego";
+      const roleText = isMatriz ? "Proprietário • Matriz" : "Colaborador (50%) • Filial";
 
-function goFech() {
-  document.getElementById('pAtend').style.display = 'none';
-  document.getElementById('pFech').style.display = 'block';
-  document.getElementById('tAt').classList.remove('active');
-  document.getElementById('tFe').classList.add('active');
-  document.getElementById('tFe').innerText = 'Fechamento de Caixa 🔓';
-  calcFech();
-  drawHist();
-}
+      document.getElementById("activeUnitBadge").textContent = `Unidade: ${unitName} • Responsável: ${barberName}`;
+      document.getElementById("fixedBarberName").textContent = barberName;
+      document.getElementById("fixedBarberRole").textContent = roleText;
+      document.getElementById("unitOrdersLabel").textContent = unitName;
+    }
 
-function lockFech() {
-  open = false;
-  document.getElementById('tFe').innerText = 'Fechamento de Caixa 🔒';
-  goAtend();
-}
+    function renderServices() {
+      const grid = document.getElementById("servicesGrid");
+      grid.innerHTML = "";
+      SERVICES.forEach(srv => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "service-btn" + (selectedServiceIds.includes(srv.id) ? " selected" : "");
+        btn.innerHTML = `
+          <span class="service-name">${srv.name}</span>
+          <span class="service-price">${formatBRL(srv.price)}</span>
+        `;
+        btn.onclick = () => toggleService(srv.id);
+        grid.appendChild(btn);
+      });
+      updateSummaryBar();
+    }
 
-function closeMod(id) {
-  document.getElementById(id).style.display = 'none';
-}
+    function toggleService(id) {
+      const idx = selectedServiceIds.indexOf(id);
+      if (idx >= 0) {
+        selectedServiceIds.splice(idx, 1);
+      } else {
+        selectedServiceIds.push(id);
+      }
+      renderServices();
+    }
 
-function addSang() {
-  const r = document.getElementById('sResp').value;
-  const v = parseFloat(document.getElementById('sVal').value.replace(',', '.').trim());
-  const m = document.getElementById('sMot').value.trim();
-  if (isNaN(v) || v <= 0) return alert('Informe um valor válido.');
-  if (!m) return alert('Informe a justificativa.');
-  sangs.unshift({ id: Date.now(), r, v, m, hr: new Date().toTimeString().slice(0, 5) });
-  save();
-  document.getElementById('sVal').value = '';
-  document.getElementById('sMot').value = '';
-  calcFech();
-}
+    function selectPayment(btn) {
+      document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedPayment = btn.dataset.pay;
+    }
 
-function getTotals() {
-  const fin = atends.filter(a => a.st === 'finalizado');
-  const can = atends.filter(a => a.st === 'cancelado');
-  const bt = fin.reduce((a, b) => a + b.val, 0);
-  const bj = fin.filter(x => x.barb === 'Juan').reduce((a, b) => a + b.val, 0);
-  const bd = fin.filter(x => x.barb === 'Diego').reduce((a, b) => a + b.val, 0);
-  const st = sangs.reduce((a, b) => a + b.v, 0);
-  const sj = sangs.filter(x => x.r === 'Juan').reduce((a, b) => a + b.v, 0);
-  const sd = sangs.filter(x => x.r === 'Diego').reduce((a, b) => a + b.v, 0);
-  return { fin, can, bt, bj, bd, st, sj, sd, lj: bj - sj, ld: bd - sd, lt: bt - st };
-}
+    function updateSummaryBar() {
+      const chosen = SERVICES.filter(s => selectedServiceIds.includes(s.id));
+      const total = chosen.reduce((acc, s) => acc + s.price, 0);
+      document.getElementById("selectedServicesText").textContent =
+        chosen.length ? chosen.map(s => s.name).join(" + ") : "Nenhum serviço selecionado";
+      document.getElementById("selectedTotalText").textContent = formatBRL(total);
+    }
 
-function calcFech() {
-  const s = getTotals();
-  document.getElementById('fBruto').innerText = fmt(s.bt);
-  document.getElementById('fSang').innerText = fmt(s.st);
-  document.getElementById('fLiq').innerText = fmt(s.lt);
-  document.getElementById('fJuan').innerText = `${fmt(s.bj)} / ${fmt(s.lj)}`;
-  document.getElementById('fDiego').innerText = `${fmt(s.bd)} / ${fmt(s.ld)}`;
-  const b = document.getElementById('listSang');
-  b.innerHTML = sangs.length
-    ? sangs.map(x => `<div style="background:var(--panel);padding:8px;border-radius:6px;margin-bottom:6px;font-size:12px;border-left:3px solid var(--red)"><strong>${x.r}</strong> retirou <strong style="color:#ef5350">${fmt(x.v)}</strong> (${x.hr})<br><span style="color:var(--muted)">Motivo: ${x.m}</span></div>`).join('')
-    : '<small style="color:var(--muted)">Nenhuma sangria no turno.</small>';
-}
+    function startOrder() {
+      const alertBox = document.getElementById("startAlert");
+      alertBox.style.display = "none";
 
-function sendWpp(f) {
-  let t = `*FECHAMENTO DE CAIXA - BARBEARIA JF*\nData: ${f.dt}\n----------------------------\n*VALOR BRUTO:* ${fmt(f.bt)}\n*SANGRIAS:* ${fmt(f.st)}\n*SALDO LÍQUIDO:* ${fmt(f.lt)}\n\n*INDIVIDUAL:*\n• Juan: Bruto ${fmt(f.bj)} | Sangria ${fmt(f.sj)} | Líq. ${fmt(f.lj)}\n• Diego: Bruto ${fmt(f.bd)} | Sangria ${fmt(f.sd)} | Líq. ${fmt(f.ld)}\n\n*SANGRIAS (${f.sg.length}):*\n`;
-  t += f.sg.length ? f.sg.map(x => `- ${x.r}: ${fmt(x.v)} (${x.m})`).join('\n') : 'Nenhuma';
-  t += `\n\n*CANCELAMENTOS (${f.cn.length}):*\n`;
-  t += f.cn.length ? f.cn.map(c => `- ${c.cli} (${c.barb} - ${fmt(c.val)}): ${c.mot}`).join('\n') : 'Nenhum';
-  window.open(`https://wa.me/${WPP}?text=${encodeURIComponent(t)}`, '_blank');
-}
+      const clientInput = document.getElementById("clientName");
+      const client = clientInput.value.trim();
 
-function closeBox() {
-  if (atends.some(a => a.st === 'andamento')) return alert('Finalize ou cancele os atendimentos em andamento antes de fechar.');
-  if (!atends.length && !sangs.length) return alert('Sem movimentações no turno.');
-  if (!confirm('Confirmar fechamento e enviar relatório no WhatsApp?')) return;
-  const s = getTotals();
-  const now = new Date();
-  const reg = {
-    dt: now.toLocaleDateString('pt-BR') + ' às ' + now.toTimeString().slice(0, 5),
-    bt: s.bt, st: s.st, lt: s.lt,
-    bj: s.bj, sj: s.sj, lj: s.lj,
-    bd: s.bd, sd: s.sd, ld: s.ld,
-    sg: [...sangs],
-    cn: [...s.can]
-  };
-  hists.unshift(reg);
-  atends = [];
-  sangs = [];
-  save();
-  drawTurno();
-  calcFech();
-  drawHist();
-  sendWpp(reg);
-}
+      if (!client) {
+        alertBox.textContent = "Informe o nome do cliente antes de iniciar o atendimento.";
+        alertBox.style.display = "block";
+        clientInput.focus();
+        return;
+      }
 
-function drawHist() {
-  const b = document.getElementById('listHist');
-  if (!hists.length) {
-    b.innerHTML = '<p style="color:var(--muted);font-size:13px">Nenhum fechamento ainda.</p>';
-    return;
-  }
-  b.innerHTML = hists.map((f, i) => {
-    const st = f.sg.length ? f.sg.map(x => `• ${x.r}: ${fmt(x.v)} — "${x.m}"`).join('<br>') : 'Nenhuma';
-    const ct = f.cn.length ? f.cn.map(c => `• ${c.cli} (${c.barb} - ${fmt(c.val)}): "${c.mot}"`).join('<br>') : 'Nenhum';
-    return `<div class="hcard"><h4>Fechamento: ${f.dt}</h4><div><strong>Bruto:</strong> ${fmt(f.bt)} | <strong>Sangrias:</strong> <span style="color:#ef5350">${fmt(f.st)}</span> | <strong>Líquido:</strong> <span style="color:#66bb6a">${fmt(f.lt)}</span></div><div style="margin-top:4px"><strong>Juan:</strong> Bruto ${fmt(f.bj)} | Sangria ${fmt(f.sj)} | Líq. ${fmt(f.lj)}</div><div><strong>Diego:</strong> Bruto ${fmt(f.bd)} | Sangria ${fmt(f.sd)} | Líq. ${fmt(f.ld)}</div><div class="hsub"><strong>Sangrias:</strong><br>${st}<br><br><strong>Cancelamentos:</strong><br>${ct}</div><button type="button" class="btn bwpp" style="padding:10px;font-size:13px" onclick="sendWpp(hists[${i}])">Enviar no WhatsApp</button></div>`;
-  }).join('');
-}
+      if (selectedServiceIds.length === 0) {
+        alertBox.textContent = "Selecione pelo menos um serviço para iniciar.";
+        alertBox.style.display = "block";
+        return;
+      }
 
-drawSrvs();
-drawTurno();
-</script>
+      const chosen = SERVICES.filter(s => selectedServiceIds.includes(s.id));
+      const total = chosen.reduce((acc, s) => acc + s.price, 0);
+      const barber = currentUnit === "matriz" ? "Juan" : "Diego";
+
+      const newOrder = {
+        id: Date.now(),
+        unit: currentUnit,
+        barber: barber,
+        client: client,
+        services: chosen.map(s => s.name),
+        total: total,
+        payment: selectedPayment,
+        status: "ongoing",
+        reason: "",
+        closedInTurn: false,
+        createdAt: new Date().toISOString()
+      };
+
+      appData.orders.unshift(newOrder);
+      saveData();
+
+      // Limpa seleção e nome automaticamente
+      clientInput.value = "";
+      selectedServiceIds = [];
+      renderServices();
+      renderOrders();
+    }
+
+    function finishOrder(id) {
+      const order = appData.orders.find(o => o.id === id);
+      if (!order) return;
+      order.status = "finished";
+      saveData();
+      renderOrders();
+      if (isFechamentoUnlocked) renderFechamento();
+    }
+
+    function openCancelModal(id) {
+      pendingCancelOrderId = id;
+      const input = document.getElementById("cancelReasonInput");
+      input.value = "";
+      document.getElementById("cancelError").style.display = "none";
+      document.getElementById("cancelModal").classList.add("open");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeCancelModal() {
+      pendingCancelOrderId = null;
+      document.getElementById("cancelModal").classList.remove("open");
+    }
+
+    function confirmCancelOrder() {
+      const reasonInput = document.getElementById("cancelReasonInput");
+      const reason = reasonInput.value.trim();
+      if (!reason) {
+        document.getElementById("cancelError").style.display = "block";
+        reasonInput.focus();
+        return;
+      }
+      const order = appData.orders.find(o => o.id === pendingCancelOrderId);
+      if (order) {
+        order.status = "canceled";
+        order.reason = reason;
+        saveData();
+      }
+      closeCancelModal();
+      renderOrders();
+      if (isFechamentoUnlocked) renderFechamento();
+    }
+
+    function renderOrders() {
+      const list = document.getElementById("ordersList");
+      const turnOrders = appData.orders.filter(o => !o.closedInTurn && o.unit === currentUnit);
+
+      if (turnOrders.length === 0) {
+        list.innerHTML = `<div class="empty-msg">Nenhum atendimento registrado neste turno.</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      turnOrders.forEach(o => {
+        const timeStr = new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        let statusLabel = "Em Andamento";
+        let statusClass = "status-ongoing";
+        if (o.status === "finished") {
+          statusLabel = "Finalizado";
+          statusClass = "status-finished";
+        } else if (o.status === "canceled") {
+          statusLabel = "Cancelado";
+          statusClass = "status-canceled";
+        }
+
+        const div = document.createElement("div");
+        div.className = `order-item ${o.status}`;
+        div.innerHTML = `
+          <div class="order-top">
+            <div>
+              <div class="order-client">${o.client}</div>
+              <div class="order-meta">${o.services.join(" + ")} • ${o.payment} • ${timeStr}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800; color:var(--gold-light); margin-bottom:4px;">${formatBRL(o.total)}</div>
+              <span class="status-pill ${statusClass}">${statusLabel}</span>
+            </div>
+          </div>
+          ${o.status === "canceled" && o.reason ? `<div class="order-reason">Motivo: ${o.reason}</div>` : ""}
+          ${o.status === "ongoing" ? `
+            <div class="order-actions">
+              <button type="button" class="btn-finish" onclick="finishOrder(${o.id})">✓ Finalizar</button>
+              <button type="button" class="btn-cancel-open" onclick="openCancelModal(${o.id})">✕ Cancelar</button>
+            </div>
+          ` : ""}
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function showTab(tabName) {
+      document.getElementById("tabBtnAtendimento").classList.toggle("active", tabName === "atendimento");
+      document.getElementById("tabBtnFechamento").classList.toggle("active", tabName === "fechamento");
+
+      document.getElementById("viewAtendimento").classList.toggle("hidden", tabName !== "atendimento");
+      document.getElementById("viewFechamento").classList.toggle("hidden", tabName !== "fechamento");
+
+      if (tabName === "fechamento") {
+        renderFechamento();
+      }
+    }
+
+    function requestFechamento() {
+      if (isLockedToFilial || currentUnit !== "matriz") return;
+      if (isFechamentoUnlocked) {
+        showTab("fechamento");
+        return;
+      }
+      const passInput = document.getElementById("adminPasswordInput");
+      passInput.value = "";
+      document.getElementById("passwordError").style.display = "none";
+      document.getElementById("passwordModal").classList.add("open");
+      setTimeout(() => passInput.focus(), 50);
+    }
+
+    function closePasswordModal() {
+      document.getElementById("passwordModal").classList.remove("open");
+    }
+
+    function verifyPassword() {
+      const val = document.getElementById("adminPasswordInput").value.trim();
+      if (val === ADMIN_PASS) {
+        isFechamentoUnlocked = true;
+        closePasswordModal();
+        showTab("fechamento");
+      } else {
+        document.getElementById("passwordError").style.display = "block";
+      }
+    }
+
+    function lockFechamento() {
+      isFechamentoUnlocked = false;
+      showTab("atendimento");
+    }
+
+    function toggleSangriaForm() {
+      const box = document.getElementById("sangriaFormBox");
+      const isHidden = box.classList.contains("hidden");
+      box.classList.toggle("hidden", !isHidden);
+      document.getElementById("sangriaAlert").style.display = "none";
+      if (isHidden) {
+        document.getElementById("sangriaValue").value = "";
+        document.getElementById("sangriaReason").value = "";
+      }
+    }
+
+    function registerSangria() {
+      const who = document.getElementById("sangriaWho").value;
+      const valInput = document.getElementById("sangriaValue");
+      const reasonInput = document.getElementById("sangriaReason");
+      const alertBox = document.getElementById("sangriaAlert");
+
+      alertBox.style.display = "none";
+      const amount = parseFloat(String(valInput.value).replace(",", "."));
+      const reason = reasonInput.value.trim();
+
+      if (isNaN(amount) || amount <= 0) {
+        alertBox.textContent = "Digite um valor válido para a sangria.";
+        alertBox.style.display = "block";
+        valInput.focus();
+        return;
+      }
+
+      if (!reason) {
+        alertBox.textContent = "Informe o motivo da sangria.";
+        alertBox.style.display = "block";
+        reasonInput.focus();
+        return;
+      }
+
+      appData.sangrias.unshift({
+        id: Date.now(),
+        who: who,
+        amount: amount,
+        reason: reason,
+        closedInTurn: false,
+        createdAt: new Date().toISOString()
+      });
+      saveData();
+
+      // Zera os campos e recolhe o formulário para evitar duplicidade
+      valInput.value = "";
+      reasonInput.value = "";
+      document.getElementById("sangriaFormBox").classList.add("hidden");
+
+      renderFechamento();
+    }
+
+    function renderFechamento() {
+      // 1. Ciclo Mensal a partir do 1º dia útil do mês
+      const cycleStart = getCurrentMonthlyCycleStart();
+      const cycleDateStr = cycleStart.toLocaleDateString("pt-BR");
+      document.getElementById("monthlyCycleInfo").textContent =
+        `Ciclo vigente iniciado em ${cycleDateStr} (1º dia útil do mês). Reinicia automaticamente no próximo 1º dia útil.`;
+
+      const monthlyFinished = appData.orders.filter(o => {
+        if (o.status !== "finished") return false;
+        return new Date(o.createdAt) >= cycleStart;
+      });
+
+      const monthMatriz = monthlyFinished
+        .filter(o => o.unit === "matriz")
+        .reduce((acc, o) => acc + o.total, 0);
+
+      const monthFilial = monthlyFinished
+        .filter(o => o.unit === "filial")
+        .reduce((acc, o) => acc + o.total, 0);
+
+      document.getElementById("monthMatrizVal").textContent = formatBRL(monthMatriz);
+      document.getElementById("monthFilialVal").textContent = formatBRL(monthFilial);
+      document.getElementById("monthTotalVal").textContent = formatBRL(monthMatriz + monthFilial);
+
+      // 2. Resumo do Turno Atual (todas as unidades)
+      const turnFinished = appData.orders.filter(o => !o.closedInTurn && o.status === "finished");
+      const turnSangrias = appData.sangrias.filter(s => !s.closedInTurn);
+
+      const totalBruto = turnFinished.reduce((acc, o) => acc + o.total, 0);
+      const totalSangrias = turnSangrias.reduce((acc, s) => acc + s.amount, 0);
+      const totalLiquidoCaixa = totalBruto - totalSangrias;
+
+      document.getElementById("kpiBruto").textContent = formatBRL(totalBruto);
+      document.getElementById("kpiSangrias").textContent = formatBRL(totalSangrias);
+      document.getElementById("kpiLiquido").textContent = formatBRL(totalLiquidoCaixa);
+
+      // Juan (Dono - Matriz - 100% da produção dele menos sangrias solicitadas por ele)
+      const juanBruto = turnFinished
+        .filter(o => o.barber === "Juan")
+        .reduce((acc, o) => acc + o.total, 0);
+      const juanSangria = turnSangrias
+        .filter(s => s.who === "Juan")
+        .reduce((acc, s) => acc + s.amount, 0);
+      const juanLiquido = juanBruto - juanSangria;
+
+      document.getElementById("juanBruto").textContent = formatBRL(juanBruto);
+      document.getElementById("juanSangria").textContent = `- ${formatBRL(juanSangria)}`;
+      document.getElementById("juanLiquido").textContent = formatBRL(juanLiquido);
+
+      // Diego (Colaborador - Filial - 50% de comissão menos sangrias solicitadas por ele)
+      const diegoBruto = turnFinished
+        .filter(o => o.barber === "Diego")
+        .reduce((acc, o) => acc + o.total, 0);
+      const diegoComissao = diegoBruto * 0.5;
+      const diegoSangria = turnSangrias
+        .filter(s => s.who === "Diego")
+        .reduce((acc, s) => acc + s.amount, 0);
+      const diegoLiquido = diegoComissao - diegoSangria;
+
+      document.getElementById("diegoBruto").textContent = formatBRL(diegoBruto);
+      document.getElementById("diegoComissao").textContent = formatBRL(diegoComissao);
+      document.getElementById("diegoSangria").textContent = `- ${formatBRL(diegoSangria)}`;
+      document.getElementById("diegoLiquido").textContent = formatBRL(diegoLiquido);
+
+      // Lista de sangrias do turno
+      const sangriasList = document.getElementById("sangriasList");
+      if (turnSangrias.length === 0) {
+        sangriasList.innerHTML = `<div class="empty-msg" style="padding:6px 0;">Nenhuma sangria solicitada neste turno.</div>`;
+      } else {
+        sangriasList.innerHTML = "";
+        turnSangrias.forEach(s => {
+          const item = document.createElement("div");
+          item.className = "sangria-item";
+          item.innerHTML = `
+            <div>
+              <strong>${s.who}</strong> — ${s.reason}
+            </div>
+            <div style="color:#ff8b80; font-weight:700;">- ${formatBRL(s.amount)}</div>
+          `;
+          sangriasList.appendChild(item);
+        });
+      }
+
+      // Histórico de fechamentos
+      const historyList = document.getElementById("historyList");
+      if (appData.history.length === 0) {
+        historyList.innerHTML = `<div class="empty-msg">Nenhum turno fechado ainda.</div>`;
+      } else {
+        historyList.innerHTML = "";
+        appData.history.forEach(h => {
+          const div = document.createElement("div");
+          div.className = "order-item finished";
+          div.innerHTML = `
+            <div class="order-top">
+              <strong>Fechamento ${h.date}</strong>
+              <strong style="color:var(--gold-light);">${formatBRL(h.totalBruto)}</strong>
+            </div>
+            <div class="order-meta">
+              Juan (Líq.): ${formatBRL(h.juanLiquido)} • Diego (Líq. 50%): ${formatBRL(h.diegoLiquido)} • Sangrias: ${formatBRL(h.totalSangrias)}
+            </div>
+          `;
+          historyList.appendChild(div);
+        });
+      }
+    }
+
+    function copyFilialLink() {
+      const baseUrl = window.location.href.split("#")[0].split("?")[0];
+      const filialUrl = `${baseUrl}#filial`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(filialUrl);
+      } else {
+        const temp = document.createElement("input");
+        temp.value = filialUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+      const fb = document.getElementById("copyFeedback");
+      fb.style.display = "block";
+      setTimeout(() => { fb.style.display = "none"; }, 3500);
+    }
+
+    function closeTurnAndWhatsApp() {
+      const turnFinished = appData.orders.filter(o => !o.closedInTurn && o.status === "finished");
+      const turnSangrias = appData.sangrias.filter(s => !s.closedInTurn);
+
+      const totalBruto = turnFinished.reduce((acc, o) => acc + o.total, 0);
+      const totalSangrias = turnSangrias.reduce((acc, s) => acc + s.amount, 0);
+
+      const juanBruto = turnFinished.filter(o => o.barber === "Juan").reduce((acc, o) => acc + o.total, 0);
+      const juanSangria = turnSangrias.filter(s => s.who === "Juan").reduce((acc, s) => acc + s.amount, 0);
+      const juanLiquido = juanBruto - juanSangria;
+
+      const diegoBruto = turnFinished.filter(o => o.barber === "Diego").reduce((acc, o) => acc + o.total, 0);
+      const diegoComissao = diegoBruto * 0.5;
+      const diegoSangria = turnSangrias.filter(s => s.who === "Diego").reduce((acc, s) => acc + s.amount, 0);
+      const diegoLiquido = diegoComissao - diegoSangria;
+
+      const dateStr = new Date().toLocaleDateString("pt-BR");
+
+      appData.history.unshift({
+        id: Date.now(),
+        date: dateStr,
+        totalBruto,
+        totalSangrias,
+        juanLiquido,
+        diegoLiquido
+      });
+
+      appData.orders.forEach(o => { if (!o.closedInTurn) o.closedInTurn = true; });
+      appData.sangrias.forEach(s => { if (!s.closedInTurn) s.closedInTurn = true; });
+      saveData();
+
+      renderOrders();
+      renderFechamento();
+
+      const msg =
+        `*BARBEARIA JF - FECHAMENTO (${dateStr})*
+
+` +
+        `*Bruto Geral:* ${formatBRL(totalBruto)}
+` +
+        `*Sangrias Solicitadas:* ${formatBRL(totalSangrias)}
+` +
+        `*Líquido Caixa:* ${formatBRL(totalBruto - totalSangrias)}
+
+` +
+        `*👑 Juan (Matriz - 100%):*
+` +
+        `Bruto: ${formatBRL(juanBruto)} | Sangria: ${formatBRL(juanSangria)} | Líq.: ${formatBRL(juanLiquido)}
+
+` +
+        `*✂️ Diego (Filial - 50%):*
+` +
+        `Bruto: ${formatBRL(diegoBruto)} | 50%: ${formatBRL(diegoComissao)} | Sangria: ${formatBRL(diegoSangria)} | A Receber: ${formatBRL(diegoLiquido)}`;
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    // Tecla Enter nos modais
+    document.getElementById("adminPasswordInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") verifyPassword();
+    });
+    document.getElementById("cancelReasonInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") confirmCancelOrder();
+    });
+
+    // Inicialização
+    checkUrlLockMode();
+    updateUnitLabels();
+    renderServices();
+    renderOrders();
+  </script>
 </body>
 </html>

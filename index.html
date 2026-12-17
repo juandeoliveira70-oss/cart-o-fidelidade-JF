@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cartão Fidelidade - Barbearia JF</title>
+  <title>Cartão Fidelidade Natal - Barbearia JF</title>
   <style>
     :root {
-      --bg-dark: #0e0e10;
-      --card-bg: #18181c;
-      --card-border: #2c2c34;
+      --bg-dark: #09130e;
+      --card-bg: #122119;
+      --card-border: #254233;
       --gold: #d4af37;
-      --gold-light: #f3d266;
-      --gold-dark: #a68523;
-      --text-main: #f5f5f7;
-      --text-muted: #9e9ea8;
-      --green: #25d366;
-      --red: #e5484d;
+      --gold-light: #f8de7e;
+      --xmas-red: #c92a2a;
+      --xmas-red-light: #ff6b6b;
+      --xmas-green: #1b4332;
+      --text-main: #f8f9fa;
+      --text-muted: #a9bdb2;
+      --whatsapp: #25d366;
       --amber: #f59e0b;
     }
 
@@ -27,13 +28,39 @@
     }
 
     body {
-      background-color: var(--bg-dark);
+      background: radial-gradient(circle at top, #173325 0%, var(--bg-dark) 65%);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 20px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Flocos de neve sutis no fundo */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 14px;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
     }
 
     .container {
@@ -42,6 +69,8 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+      position: relative;
+      z-index: 1;
     }
 
     .header {
@@ -52,11 +81,12 @@
     .brand-badge {
       display: inline-block;
       font-size: 11px;
-      letter-spacing: 2px;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
-      color: var(--gold);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      padding: 4px 12px;
+      color: var(--gold-light);
+      background: linear-gradient(90deg, rgba(201, 42, 42, 0.35), rgba(212, 175, 55, 0.2));
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      padding: 5px 14px;
       border-radius: 999px;
       margin-bottom: 8px;
       font-weight: 700;
@@ -67,12 +97,14 @@
       font-weight: 800;
       letter-spacing: 0.5px;
       color: var(--text-main);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
 
     .header p {
       font-size: 13px;
-      color: var(--text-muted);
+      color: var(--gold-light);
       margin-top: 4px;
+      font-weight: 500;
     }
 
     .panel {
@@ -80,7 +112,7 @@
       border: 1px solid var(--card-border);
       border-radius: 18px;
       padding: 20px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
 
     .panel-title {
@@ -116,7 +148,7 @@
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--card-border);
-      background: #111114;
+      background: #0b1610;
       color: var(--text-main);
       font-size: 15px;
       outline: none;
@@ -148,30 +180,36 @@
 
     .btn-gold {
       background: linear-gradient(135deg, var(--gold-light), var(--gold));
-      color: #111114;
+      color: #161204;
+    }
+
+    .btn-xmas {
+      background: linear-gradient(135deg, #e03131, #a61e1e);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     .btn-green {
-      background: var(--green);
-      color: #0b2413;
+      background: var(--whatsapp);
+      color: #072110;
     }
 
     .btn-outline {
-      background: transparent;
+      background: rgba(11, 22, 16, 0.6);
       border: 1px solid var(--card-border);
       color: var(--text-main);
     }
 
     .btn-amber {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
     }
 
     .btn-danger {
-      background: rgba(229, 72, 77, 0.15);
-      border: 1px solid rgba(229, 72, 77, 0.4);
-      color: #ff7b7f;
+      background: rgba(201, 42, 42, 0.22);
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      color: #ffa8a8;
     }
 
     .btn-sm {
@@ -179,26 +217,41 @@
       font-size: 13px;
     }
 
-    /* Loyalty Card */
+    /* Loyalty Card - Natal */
     .loyalty-card {
-      background: linear-gradient(145deg, #1e1e24 0%, #141418 100%);
-      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      background: linear-gradient(145deg, #162c20 0%, #0d1a13 60%, #241012 100%);
+      border: 2px solid var(--gold);
       border-radius: 22px;
       padding: 22px 18px;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(212, 175, 55, 0.12);
     }
 
     .loyalty-card::before {
-      content: "";
+      content: "🎄";
       position: absolute;
-      top: -60px;
-      right: -60px;
-      width: 160px;
-      height: 160px;
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.18), transparent 70%);
+      top: -12px;
+      right: -8px;
+      font-size: 72px;
+      opacity: 0.12;
       pointer-events: none;
+    }
+
+    .xmas-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #b91c1c, #dc2626);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(248, 222, 126, 0.45);
     }
 
     .card-top {
@@ -226,13 +279,13 @@
 
     .client-phone {
       font-size: 12px;
-      color: var(--gold);
+      color: var(--gold-light);
       margin-top: 2px;
     }
 
     .points-counter {
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: linear-gradient(145deg, rgba(201, 42, 42, 0.3), rgba(212, 175, 55, 0.2));
+      border: 1px solid var(--gold);
       padding: 6px 12px;
       border-radius: 12px;
       text-align: center;
@@ -250,7 +303,7 @@
     .points-counter small {
       font-size: 10px;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: #f8f9fa;
       letter-spacing: 0.5px;
     }
 
@@ -264,8 +317,8 @@
     .stamp {
       aspect-ratio: 1 / 1;
       border-radius: 14px;
-      border: 1.5px dashed #34343f;
-      background: #121216;
+      border: 1.5px dashed #355946;
+      background: rgba(9, 19, 14, 0.85);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -279,13 +332,13 @@
     .stamp-num {
       font-size: 13px;
       font-weight: 700;
-      color: #555564;
+      color: #6b8f7b;
     }
 
     .stamp.filled {
       border: 1.5px solid var(--gold);
-      background: linear-gradient(145deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.06));
-      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.18);
+      background: linear-gradient(145deg, rgba(201, 42, 42, 0.35), rgba(212, 175, 55, 0.22));
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.25);
     }
 
     .stamp.filled .stamp-icon {
@@ -303,17 +356,18 @@
     }
 
     .stamp.reward-slot {
-      border-color: rgba(212, 175, 55, 0.45);
+      border-color: rgba(212, 175, 55, 0.65);
+      background: rgba(201, 42, 42, 0.14);
     }
 
     .stamp.reward-slot:not(.filled) .stamp-num {
-      color: var(--gold);
-      font-size: 11px;
+      color: var(--gold-light);
+      font-size: 10.5px;
     }
 
     .reward-banner {
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: linear-gradient(90deg, rgba(201, 42, 42, 0.28), rgba(212, 175, 55, 0.18));
+      border: 1px solid rgba(212, 175, 55, 0.5);
       border-radius: 12px;
       padding: 10px 12px;
       text-align: center;
@@ -323,13 +377,13 @@
     }
 
     .reward-banner.completed {
-      background: linear-gradient(135deg, rgba(37, 211, 102, 0.2), rgba(212, 175, 55, 0.25));
-      border-color: var(--green);
+      background: linear-gradient(135deg, rgba(37, 211, 102, 0.25), rgba(201, 42, 42, 0.35));
+      border-color: var(--gold-light);
       color: #ffffff;
     }
 
     .rules-box {
-      background: #141418;
+      background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 14px;
@@ -339,7 +393,7 @@
     }
 
     .rules-box strong {
-      color: var(--text-main);
+      color: var(--gold-light);
     }
 
     .rules-box ul {
@@ -353,8 +407,8 @@
 
     /* Pending Referrals */
     .pending-box {
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.38);
       border-radius: 14px;
       padding: 14px;
     }
@@ -369,11 +423,11 @@
     .pending-title {
       font-size: 13px;
       font-weight: 700;
-      color: #fbbf24;
+      color: #fcd34d;
     }
 
     .pending-item {
-      background: #121216;
+      background: #0b1610;
       border: 1px solid var(--card-border);
       border-radius: 10px;
       padding: 10px 12px;
@@ -395,7 +449,7 @@
 
     .pending-info span {
       font-size: 11px;
-      color: #fbbf24;
+      color: #fcd34d;
     }
 
     /* Admin Section */
@@ -439,10 +493,10 @@
     .history-item {
       font-size: 12px;
       color: var(--text-muted);
-      background: #121216;
+      background: #0b1610;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid #24242c;
+      border: 1px solid var(--card-border);
       display: flex;
       justify-content: space-between;
       gap: 8px;
@@ -461,14 +515,14 @@
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: #222228;
+      background: #173325;
       color: #fff;
       border: 1px solid var(--gold);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       z-index: 999;
       opacity: 0;
       pointer-events: none;
@@ -481,18 +535,20 @@
   </style>
 </head>
 <body>
+  <div class="snow-container" id="snowContainer"></div>
+
   <div class="container">
     <div class="header">
-      <div class="brand-badge">Programa de Fidelidade</div>
+      <div class="brand-badge">🎄 Edição Especial de Natal 🎅</div>
       <h1>BARBEARIA JF</h1>
       <p>Complete 8 pontos e ganhe 1 corte grátis</p>
     </div>
 
     <!-- Tela de Cadastro Inicial -->
     <div id="registerSection" class="panel">
-      <div class="panel-title">Ativar Meu Cartão Fidelidade</div>
+      <div class="panel-title">🎁 Ativar Meu Cartão Fidelidade</div>
       <div class="panel-desc">
-        Preencha seu nome completo e seu WhatsApp para gerar seu cartão oficial da Barbearia JF.
+        Preencha seu nome completo e seu WhatsApp para gerar seu cartão natalino da Barbearia JF.
       </div>
       <div class="form-group">
         <label for="inputName">Nome Completo</label>
@@ -502,12 +558,13 @@
         <label for="inputPhone">WhatsApp (com DDD)</label>
         <input type="tel" id="inputPhone" placeholder="Ex: (98) 99999-9999" />
       </div>
-      <button class="btn btn-gold" onclick="registerClient()">Gerar Meu Cartão</button>
+      <button class="btn btn-xmas" onclick="registerClient()">🎄 Gerar Meu Cartão</button>
     </div>
 
     <!-- Tela Principal do Cartão -->
     <div id="cardSection" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
       <div class="loyalty-card" id="visualCard">
+        <div class="xmas-ribbon">🎅 Especial Fim de Ano • Barbearia JF</div>
         <div class="card-top">
           <div>
             <div class="client-label">Cliente</div>
@@ -523,7 +580,7 @@
         <div class="stamps-grid" id="stampsGrid"></div>
 
         <div class="reward-banner" id="rewardBanner">
-          Faltam 8 pontos para o seu corte grátis!
+          🎄 Faltam 8 pontos para o seu corte grátis!
         </div>
       </div>
 
@@ -540,7 +597,7 @@
 
       <!-- Regras -->
       <div class="rules-box">
-        <strong>Regras do Cartão Fidelidade:</strong>
+        <strong>🎄 Regras do Cartão Fidelidade:</strong>
         <ul>
           <li><strong>1 Corte = 1 Ponto</strong> registrado após o atendimento.</li>
           <li><strong>1 Indicação = 1 Ponto</strong> válido <strong>somente após o indicado efetuar o pagamento</strong> do corte.</li>
@@ -612,7 +669,7 @@
 
         <!-- Lista de Pendentes para Confirmar Pagamento -->
         <div id="adminPendingWrap" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--card-border);">
-          <div style="font-size: 12px; font-weight: 700; color: #fbbf24; margin-bottom: 6px;">
+          <div style="font-size: 12px; font-weight: 700; color: #fcd34d; margin-bottom: 6px;">
             CONFIRMAR PAGAMENTO DE INDICADO:
           </div>
           <div id="adminPendingList"></div>
@@ -656,12 +713,27 @@
     let state = {
       name: "",
       phone: "",
-      stamps: [], // array of { type: 'corte' | 'indicacao', label: string, date: string }
-      pending: [], // array of { id: number, friendName: string, date: string }
-      history: [] // array of { text: string, date: string }
+      stamps: [],
+      pending: [],
+      history: []
     };
 
     let isAdmin = false;
+
+    function createSnowflakes() {
+      const container = document.getElementById("snowContainer");
+      const symbols = ["❄", "❅", "✨"];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement("div");
+        el.className = "snowflake";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = 6 + Math.random() * 8 + "s";
+        el.style.animationDelay = Math.random() * 5 + "s";
+        el.style.fontSize = 10 + Math.random() * 10 + "px";
+        container.appendChild(el);
+      }
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -773,7 +845,7 @@
         phone,
         stamps: [],
         pending: [],
-        history: [{ text: "Cartão ativado", date: todayStr() }]
+        history: [{ text: "Cartão natalino ativado", date: todayStr() }]
       };
       saveState();
       render();
@@ -809,11 +881,11 @@
         if (i < pts) {
           div.classList.add("filled");
           const s = state.stamps[i];
-          const icon = s.type === "indicacao" ? "🤝" : "✂️";
+          const icon = s.type === "indicacao" ? "🎁" : "✂️";
           const tag = s.type === "indicacao" ? "Indicação" : "Corte";
           div.innerHTML = `<div class="stamp-icon">${icon}</div><div class="stamp-tag">${tag}</div>`;
         } else {
-          div.innerHTML = `<div class="stamp-num">${isReward ? "8º GRÁTIS" : i + 1}</div>`;
+          div.innerHTML = `<div class="stamp-num">${isReward ? "🎄 GRÁTIS" : i + 1}</div>`;
         }
         grid.appendChild(div);
       }
@@ -822,14 +894,14 @@
       const banner = document.getElementById("rewardBanner");
       if (pts >= MAX_POINTS) {
         banner.classList.add("completed");
-        banner.textContent = "🎉 PARABÉNS! Você completou 8 pontos e ganhou 1 CORTE GRÁTIS!";
+        banner.textContent = "🎅 FELIZ NATAL! Você completou 8 pontos e ganhou 1 CORTE GRÁTIS!";
       } else {
         banner.classList.remove("completed");
         const rem = MAX_POINTS - pts;
         banner.textContent =
           rem === 1
-            ? "Falta apenas 1 ponto para o seu corte grátis!"
-            : `Faltam ${rem} pontos para o seu corte grátis!`;
+            ? "🎄 Falta apenas 1 ponto para o seu corte grátis!"
+            : `🎄 Faltam ${rem} pontos para o seu corte grátis!`;
       }
 
       // Pending Referrals (Client view)
@@ -1078,42 +1150,50 @@
       const canvas = document.getElementById("shareCanvas");
       const ctx = canvas.getContext("2d");
 
-      // Background
-      ctx.fillStyle = "#121216";
+      // Background Natalino Verde Escuro
+      const grad = ctx.createLinearGradient(0, 0, 900, 540);
+      grad.addColorStop(0, "#142b1f");
+      grad.addColorStop(0.7, "#0c1912");
+      grad.addColorStop(1, "#261012");
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 900, 540);
 
-      // Gold border
+      // Gold & Red double border
       ctx.strokeStyle = "#d4af37";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(20, 20, 860, 500);
+      ctx.lineWidth = 5;
+      ctx.strokeRect(18, 18, 864, 504);
+
+      ctx.strokeStyle = "#c92a2a";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(27, 27, 846, 486);
 
       // Header
-      ctx.fillStyle = "#d4af37";
-      ctx.font = "bold 20px sans-serif";
-      ctx.fillText("CARTÃO FIDELIDADE", 55, 72);
+      ctx.fillStyle = "#f8de7e";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("🎄 CARTÃO FIDELIDADE • ESPECIAL DE NATAL", 55, 72);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 40px sans-serif";
       ctx.fillText("BARBEARIA JF", 55, 118);
 
       // Points badge
-      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      ctx.fillStyle = "rgba(201, 42, 42, 0.35)";
       ctx.fillRect(690, 52, 155, 74);
       ctx.strokeStyle = "#d4af37";
       ctx.lineWidth = 2;
       ctx.strokeRect(690, 52, 155, 74);
 
-      ctx.fillStyle = "#f3d266";
+      ctx.fillStyle = "#f8de7e";
       ctx.font = "bold 34px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(`${state.stamps.length}/8`, 767, 94);
-      ctx.fillStyle = "#9e9ea8";
+      ctx.fillStyle = "#ffffff";
       ctx.font = "bold 14px sans-serif";
       ctx.fillText("PONTOS", 767, 115);
       ctx.textAlign = "left";
 
       // Client info
-      ctx.fillStyle = "#9e9ea8";
+      ctx.fillStyle = "#a9bdb2";
       ctx.font = "16px sans-serif";
       ctx.fillText("CLIENTE:", 55, 165);
       ctx.fillStyle = "#ffffff";
@@ -1135,36 +1215,36 @@
         const y = startY + row * (boxH + gapY);
 
         const filled = i < state.stamps.length;
-        ctx.fillStyle = filled ? "rgba(212, 175, 55, 0.22)" : "#1a1a20";
+        ctx.fillStyle = filled ? "rgba(201, 42, 42, 0.35)" : "rgba(11, 22, 16, 0.9)";
         ctx.fillRect(x, y, boxW, boxH);
 
-        ctx.strokeStyle = filled ? "#d4af37" : "#3a3a46";
+        ctx.strokeStyle = filled ? "#d4af37" : "#355946";
         ctx.lineWidth = filled ? 3 : 2;
         ctx.strokeRect(x, y, boxW, boxH);
 
         ctx.textAlign = "center";
         if (filled) {
           const s = state.stamps[i];
-          ctx.fillStyle = "#f3d266";
-          ctx.font = "bold 28px sans-serif";
+          ctx.fillStyle = "#f8de7e";
+          ctx.font = "bold 26px sans-serif";
           ctx.fillText(s.type === "indicacao" ? "INDICAÇÃO" : "CORTE", x + boxW / 2, y + 54);
           ctx.fillStyle = "#ffffff";
           ctx.font = "bold 15px sans-serif";
           ctx.fillText("✓ PONTO VÁLIDO", x + boxW / 2, y + 82);
         } else {
-          ctx.fillStyle = i === 7 ? "#d4af37" : "#6c6c7a";
-          ctx.font = "bold 22px sans-serif";
-          ctx.fillText(i === 7 ? "8º GRÁTIS" : `PONTO ${i + 1}`, x + boxW / 2, y + 60);
+          ctx.fillStyle = i === 7 ? "#f8de7e" : "#6b8f7b";
+          ctx.font = "bold 21px sans-serif";
+          ctx.fillText(i === 7 ? "🎄 8º GRÁTIS" : `PONTO ${i + 1}`, x + boxW / 2, y + 60);
         }
         ctx.textAlign = "left";
       }
 
       // Footer rule
-      ctx.fillStyle = "#d4af37";
+      ctx.fillStyle = "#f8de7e";
       ctx.font = "bold 18px sans-serif";
       const footerMsg =
         state.stamps.length >= 8
-          ? "PARABÉNS! VOCÊ GANHOU 1 CORTE GRÁTIS NA BARBEARIA JF!"
+          ? "🎅 FELIZ NATAL! VOCÊ GANHOU 1 CORTE GRÁTIS NA BARBEARIA JF!"
           : "1 Corte = 1 Ponto | 1 Indicação Paga = 1 Ponto | 8 Pontos = 1 Corte Grátis";
       ctx.fillText(footerMsg, 55, 485);
 
@@ -1175,23 +1255,22 @@
       const canvas = generateCardCanvas();
       canvas.toBlob(async blob => {
         if (!blob) return;
-        const file = new File([blob], "cartao-fidelidade-barbearia-jf.png", { type: "image/png" });
-        const textMsg = `Olá! Aqui está meu Cartão Fidelidade da Barbearia JF (${state.name} - ${state.stamps.length}/8 pontos).`;
+        const file = new File([blob], "cartao-fidelidade-natal-barbearia-jf.png", { type: "image/png" });
+        const textMsg = `🎄 Olá! Aqui está meu Cartão Fidelidade de Natal da Barbearia JF (${state.name} - ${state.stamps.length}/8 pontos).`;
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
               files: [file],
-              title: "Cartão Fidelidade - Barbearia JF",
+              title: "Cartão Fidelidade Natal - Barbearia JF",
               text: textMsg
             });
             return;
           } catch (e) {}
         }
 
-        // Fallback: download image and open WhatsApp text
         const link = document.createElement("a");
-        link.download = "cartao-fidelidade-barbearia-jf.png";
+        link.download = "cartao-fidelidade-natal-barbearia-jf.png";
         link.href = canvas.toDataURL("image/png");
         link.click();
         showToast("Imagem baixada! Abrindo WhatsApp...");
@@ -1201,6 +1280,7 @@
       }, "image/png");
     }
 
+    createSnowflakes();
     loadState();
     render();
   </script>

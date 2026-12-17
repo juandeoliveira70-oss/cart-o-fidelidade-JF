@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barbearia JF - Controle de Caixa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #090b10;
+      --bg-card: #121621;
+      --bg-input: #0c0f17;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --gold: #f5c542;
+      --gold-dark: #c99a1e;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #161b29 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .barber-pole {
+      height: 8px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626,
+        #dc2626 14px,
+        #ffffff 14px,
+        #ffffff 28px,
+        #1d4ed8 28px,
+        #1d4ed8 42px,
+        #ffffff 42px,
+        #ffffff 56px
+      );
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .top-icons {
+      font-size: 1.35rem;
+      letter-spacing: 8px;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-shadow: 0 2px 12px rgba(245, 197, 66, 0.25);
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .unit-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(245, 197, 66, 0.08);
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .sync-dot {
+      font-size: 0.9rem;
+    }
+
+    .sync-ok {
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.3);
+      background: rgba(34, 197, 94, 0.06);
+    }
+
+    .sync-err {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-unit, .btn-tab {
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-unit.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(245, 197, 66, 0.18), rgba(245, 197, 66, 0.05));
+      color: var(--gold);
+      box-shadow: 0 0 14px rgba(245, 197, 66, 0.15);
+    }
+
+    .btn-tab.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #090b10;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="number"], input[type="password"], input[type="date"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .barber-box {
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+    }
+
+    .barber-box strong {
+      color: var(--gold);
+      font-size: 0.98rem;
+    }
+
+    .barber-box span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .service-item {
+      padding: 14px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .service-item.selected {
+      border-color: var(--gold);
+      background: rgba(245, 197, 66, 0.15);
+      box-shadow: 0 0 12px rgba(245, 197, 66, 0.18);
+    }
+
+    .service-item .s-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .service-item .s-price {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pay-btn {
+      padding: 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pay-btn.selected {
+      border-color: var(--gold);
+      background: rgba(245, 197, 66, 0.15);
+      color: var(--gold);
+    }
+
+    .total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(245, 197, 66, 0.08);
+      border: 1px solid var(--border-gold);
+      margin-bottom: 14px;
+    }
+
+    .total-bar span {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .total-bar strong {
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #090b10;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: rgba(245, 197, 66, 0.1);
+      color: var(--gold);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn-success {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      border: none;
+      background: #25d366;
+      color: #052e16;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .queue-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .queue-info h4 {
+      color: var(--gold);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .queue-info p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .queue-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box strong {
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+
+    .stat-box.green strong {
+      color: var(--green);
+    }
+
+    .stat-box.red strong {
+      color: #f87171;
+    }
+
+    .barber-detail-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .barber-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .barber-detail-header strong {
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .barber-detail-header span {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245, 197, 66, 0.12);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .detail-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      padding: 4px 0;
+      color: var(--text-muted);
+    }
+
+    .detail-line strong {
+      color: var(--text-main);
+    }
+
+    .detail-line.highlight strong {
+      color: var(--green);
+      font-size: 1rem;
+    }
+
+    .detail-line.neg strong {
+      color: #f87171;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .badge-status {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-fin {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+    }
+
+    .badge-canc {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+
+    .badge-sang {
+      background: rgba(245, 197, 66, 0.15);
+      color: var(--gold);
+    }
+
+    .badge-closed {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal-box h3 {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+    }
+
+    .closed-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .open-banner {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="barber-pole"></div>
+
+  <div class="container">
+    <header>
+      <div class="top-icons">✂ 💈 🪒</div>
+      <h1>Barbearia JF</h1>
+      <p>Cortes Clássicos • Controle de Caixa</p>
+      <div class="unit-badge" id="unitBadge">Unidade: Matriz • Responsável: Juan</div>
+    </header>
+
+    <div class="sync-bar" id="syncBar">
+      <span class="sync-dot">●</span>
+      <span id="syncText">Conectando ao banco de dados...</span>
+    </div>
+
+    <!-- Seletor de Unidade -->
+    <div class="grid-2" id="unitSelectorRow">
+      <button class="btn-unit active" id="btnUnitMatriz" onclick="selectUnit('Matriz')">
+        💈 Matriz (Juan)
+      </button>
+      <button class="btn-unit" id="btnUnitFilial" onclick="selectUnit('Filial')">
+        ✂ Filial (Diego)
+      </button>
+    </div>
+
+    <!-- Abas -->
+    <div class="grid-2" id="navTabsRow">
+      <button class="btn-tab active" id="tabAtendimentoBtn" onclick="switchTab('atendimento')">
+        Atendimento
+      </button>
+      <button class="btn-tab" id="tabCaixaBtn" onclick="openCaixaTab()">
+        Fechamento de Caixa 🔒
+      </button>
+    </div>
+
+    <!-- ABA 1: ATENDIMENTO -->
+    <div id="viewAtendimento">
+      <div id="avisoCaixaFechadoAtendimento" class="closed-banner hidden">
+        🔒 <strong>Caixa deste turno encerrado!</strong><br>
+        O fechamento de caixa já foi realizado. Para registrar novos cortes, abra um novo turno na aba <strong>Fechamento de Caixa</strong>.
+      </div>
+
+      <div class="card">
+        <div class="card-title">1. Cliente e Responsável</div>
+        <div class="grid-2" style="margin-bottom: 0;">
+          <div>
+            <label>Nome do Cliente</label>
+            <input type="text" id="clienteNome" placeholder="Ex: João Pedro" />
+          </div>
+          <div>
+            <label>Barbeiro Responsável da Unidade</label>
+            <div class="barber-box">
+              <strong id="barbeiroNomeDisplay">Juan</strong>
+              <span id="barbeiroCargoDisplay">Proprietário • Matriz</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. Serviços (toque para somar)</div>
+        <div class="services-grid" id="servicesGrid"></div>
+
+        <label>Forma de Pagamento</label>
+        <div class="payment-grid">
+          <div class="pay-btn selected" onclick="selectPayment('Pix', this)">Pix</div>
+          <div class="pay-btn" onclick="selectPayment('Dinheiro', this)">Dinheiro</div>
+          <div class="pay-btn" onclick="selectPayment('Cartão', this)">Cartão</div>
+        </div>
+
+        <div class="total-bar">
+          <span id="servicosResumoTexto">Nenhum serviço selecionado</span>
+          <strong id="totalComandaDisplay">R$ 0,00</strong>
+        </div>
+
+        <button class="btn-primary" id="btnIniciarAtendimento" onclick="iniciarAtendimento()">
+          Iniciar Atendimento
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="tituloFilaAndamento">Atendimentos do Turno (Matriz)</span>
+          <button class="btn-secondary" onclick="carregarDados()">Atualizar</button>
+        </div>
+        <div id="listaEmAndamento">
+          <p style="color: var(--text-muted); font-size: 0.88rem;">Nenhum atendimento em andamento no momento.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 2: FECHAMENTO DE CAIXA -->
+    <div id="viewCaixa" class="hidden">
+      <!-- Faturamento Bruto Mensal -->
+      <div class="card">
+        <div class="card-title">📅 Faturamento Bruto Mensal</div>
+        <div class="grid-3">
+          <div class="stat-box">
+            <span>Matriz (Mês)</span>
+            <strong id="mesMatriz">R$ 0,00</strong>
+          </div>
+          <div class="stat-box">
+            <span>Filial (Mês)</span>
+            <strong id="mesFilial">R$ 0,00</strong>
+          </div>
+          <div class="stat-box green">
+            <span>Total Empresa</span>
+            <strong id="mesTotal">R$ 0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo do Turno (Todas as Lojas) -->
+      <div class="card">
+        <div class="card-title">
+          <span>Resumo do Turno (Todas as Lojas)</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" onclick="carregarDados()">Atualizar</button>
+            <button class="btn-secondary" onclick="bloquearCaixa()">Bloquear 🔒</button>
+          </div>
+        </div>
+
+        <div id="bannerStatusCaixa" class="open-banner">
+          <span>🟢 <strong>Caixa Aberto</strong> — Contabilizando atendimentos do turno atual.</span>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label>Data do Fechamento</label>
+          <input type="date" id="dataFechamentoInput" onchange="atualizarTelaCaixa()" />
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 14px;">
+          <div class="stat-box">
+            <span>Valor Bruto</span>
+            <strong id="turnoBruto">R$ 0,00</strong>
+          </div>
+          <div class="stat-box red">
+            <span>Sangrias</span>
+            <strong id="turnoSangrias">R$ 0,00</strong>
+          </div>
+          <div class="stat-box green">
+            <span>Líquido Caixa</span>
+            <strong id="turnoLiquido">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <!-- Card Juan -->
+        <div class="barber-detail-card">
+          <div class="barber-detail-header">
+            <strong>👑 Juan (Proprietário • Matriz)</strong>
+            <span>100% Produção</span>
+          </div>
+          <div class="detail-line">
+            <span>Cortes Finalizados (Bruto):</span>
+            <strong id="juanBruto">R$ 0,00</strong>
+          </div>
+          <div class="detail-line neg">
+            <span>Sangrias Solicitadas por Juan:</span>
+            <strong id="juanSangria">- R$ 0,00</strong>
+          </div>
+          <div class="detail-line highlight">
+            <span>Líquido Juan (Produção):</span>
+            <strong id="juanLiquido">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <!-- Card Diego -->
+        <div class="barber-detail-card">
+          <div class="barber-detail-header">
+            <strong>✂ Diego (Colaborador • Filial)</strong>
+            <span>Comissão 50%</span>
+          </div>
+          <div class="detail-line">
+            <span>Cortes Finalizados (Bruto):</span>
+            <strong id="diegoBruto">R$ 0,00</strong>
+          </div>
+          <div class="detail-line">
+            <span>Comissão (50%):</span>
+            <strong id="diegoComissao">R$ 0,00</strong>
+          </div>
+          <div class="detail-line neg">
+            <span>Sangrias Solicitadas por Diego:</span>
+            <strong id="diegoSangria">- R$ 0,00</strong>
+          </div>
+          <div class="detail-line highlight">
+            <span>Líquido a Receber (Diego):</span>
+            <strong id="diegoLiquido">R$ 0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- + Solicitar Retirada (Sangria) -->
+      <div class="card">
+        <div class="card-title">+ Solicitar Retirada (Sangria)</div>
+        <div style="margin-bottom: 10px;">
+          <label>Quem solicitou a sangria?</label>
+          <select id="sangriaSolicitante">
+            <option value="Diego">Diego (Desconta dos 50% do Diego)</option>
+            <option value="Juan">Juan (Desconta do Juan)</option>
+            <option value="Caixa">Caixa / Barbearia (Despesa Geral)</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div>
+            <label>Valor da Retirada (R$)</label>
+            <input type="number" id="sangriaValor" placeholder="0,00" step="0.01" />
+          </div>
+          <div>
+            <label>Motivo da Sangria</label>
+            <input type="text" id="sangriaMotivo" placeholder="Ex: Lanche, produto..." />
+          </div>
+        </div>
+        <button class="btn-danger" style="width: 100%; padding: 12px;" onclick="registrarSangria()">
+          Registrar Retirada (Sangria)
+        </button>
+      </div>
+
+      <!-- Copiar Link Exclusivo da Filial -->
+      <div class="card">
+        <div class="card-title">🔗 Copiar Link Exclusivo da Filial (Diego)</div>
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <input type="text" id="linkFilialInput" readonly />
+          <button class="btn-secondary" onclick="copiarLinkFilial()">Copiar</button>
+        </div>
+        <p id="msgLinkCopiado" class="hidden" style="color: var(--green); font-size: 0.83rem; font-weight: 600;">
+          Link exclusivo da Filial copiado! Envie para o Diego.
+        </p>
+      </div>
+
+      <!-- Botão Fechar Turno e Enviar Resumo WhatsApp -->
+      <button class="btn-whatsapp" id="btnFecharTurnoWhats" onclick="fecharTurnoEEnviarWhatsApp()">
+        Fechar Turno e Enviar Resumo WhatsApp
+      </button>
+
+      <button class="btn-primary hidden" id="btnAbrirNovoTurno" style="margin-bottom: 16px;" onclick="abrirNovoTurno()">
+        🔓 Abrir Novo Turno (Iniciar Novo Caixa)
+      </button>
+
+      <!-- Histórico Detalhado de Fechamentos -->
+      <div class="card">
+        <div class="card-title">Histórico Detalhado de Fechamentos</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Loja</th>
+                <th>Cliente</th>
+                <th>Serviços</th>
+                <th>Valor</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaHistoricoBody">
+              <tr>
+                <td colspan="6" style="color: var(--text-muted); text-align: center;">Nenhum registro encontrado.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ACESSO RESTRITO -->
+  <div class="modal-backdrop hidden" id="modalSenha">
+    <div class="modal-box">
+      <h3>🔒 Acesso Restrito</h3>
+      <p>Área exclusiva do proprietário (Juan). Digite a senha para acessar o fechamento de todas as barbearias.</p>
+      <input type="password" id="inputSenhaCaixa" placeholder="Digite a senha" onkeydown="if(event.key==='Enter') confirmarSenha()" />
+      <p id="erroSenhaTexto" class="hidden" style="color: #f87171; margin-top: 8px; margin-bottom: 0; font-weight: 600;">
+        Senha incorreta. Tente novamente.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="fecharModalSenha()">Cancelar</button>
+        <button class="btn-primary" onclick="confirmarSenha()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CANCELAR ATENDIMENTO -->
+  <div class="modal-backdrop hidden" id="modalCancelar">
+    <div class="modal-box">
+      <h3>Cancelar Atendimento</h3>
+      <p>Informe obrigatoriamente o motivo da desistência ou cancelamento:</p>
+      <input type="text" id="inputJustificativa" placeholder="Digite o motivo..." />
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="fecharModalCancelar()">Voltar</button>
+        <button class="btn-danger" onclick="confirmarCancelamento()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://gztcvsseugqubewtthat.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_XLYSb2HH4y2i9IdjCyzWKg_D0jvpGMz";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const SENHA_ADMIN = "1912";
+
+    const SERVICOS = [
+      { nome: "Corte", preco: 20 },
+      { nome: "Barba", preco: 10 },
+      { nome: "Sobrancelha", preco: 5 },
+      { nome: "Pigmentação", preco: 10 },
+      { nome: "Luzes", preco: 85 },
+      { nome: "Nevou", preco: 85 }
+    ];
+
+    let unidadeAtual = "Matriz";
+    let modoFilialTravado = false;
+    let caixaDesbloqueado = false;
+    let servicosSelecionados = [];
+    let pagamentoSelecionado = "Pix";
+    let registros = [];
+    let idParaCancelar = null;
+    let turnoEstaFechado = false;
+
+    function formatarMoeda(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function hojeISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().split("T")[0];
+    }
+
+    function horaAtual() {
+      return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("dataFechamentoInput").value = hojeISO();
+
+      const params = new URLSearchParams(window.location.search);
+      const uParam = (params.get("unidade") || "").toLowerCase();
+
+      if (uParam === "filial") {
+        modoFilialTravado = true;
+        unidadeAtual = "Filial";
+        document.getElementById("unitSelectorRow").classList.add("hidden");
+        document.getElementById("tabCaixaBtn").classList.add("hidden");
+        document.getElementById("navTabsRow").style.gridTemplateColumns = "1fr";
+      }
+
+      atualizarCabecalhoUnidade();
+      renderizarServicos();
+      gerarLinkFilial();
+      carregarDados();
+
+      setInterval(carregarDados, 8000);
+    });
+
+    function gerarLinkFilial() {
+      const url = new URL(window.location.href);
+      url.search = "?unidade=filial";
+      document.getElementById("linkFilialInput").value = url.toString();
+    }
+
+    function copiarLinkFilial() {
+      const input = document.getElementById("linkFilialInput");
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(input.value);
+      const msg = document.getElementById("msgLinkCopiado");
+      msg.classList.remove("hidden");
+      setTimeout(() => msg.classList.add("hidden"), 4000);
+    }
+
+    function selectUnit(unit) {
+      if (modoFilialTravado) return;
+      unidadeAtual = unit;
+      document.getElementById("btnUnitMatriz").classList.toggle("active", unit === "Matriz");
+      document.getElementById("btnUnitFilial").classList.toggle("active", unit === "Filial");
+      atualizarCabecalhoUnidade();
+      renderizarFilaAndamento();
+    }
+
+    function atualizarCabecalhoUnidade() {
+      const badge = document.getElementById("unitBadge");
+      const bNome = document.getElementById("barbeiroNomeDisplay");
+      const bCargo = document.getElementById("barbeiroCargoDisplay");
+      const tituloFila = document.getElementById("tituloFilaAndamento");
+
+      if (unidadeAtual === "Matriz") {
+        badge.textContent = "Unidade: Matriz • Responsável: Juan";
+        bNome.textContent = "Juan";
+        bCargo.textContent = "Proprietário • Matriz";
+        tituloFila.textContent = "Atendimentos do Turno (Matriz)";
+      } else {
+        badge.textContent = "Unidade: Filial • Responsável: Diego";
+        bNome.textContent = "Diego";
+        bCargo.textContent = "Colaborador • Filial";
+        tituloFila.textContent = "Atendimentos do Turno (Filial)";
+      }
+    }
+
+    function renderizarServicos() {
+      const grid = document.getElementById("servicesGrid");
+      grid.innerHTML = "";
+      SERVICOS.forEach((s, idx) => {
+        const div = document.createElement("div");
+        div.className = "service-item";
+        div.innerHTML = `<div class="s-name">${s.nome}</div><div class="s-price">${formatarMoeda(s.preco)}</div>`;
+        div.onclick = () => toggleServico(idx, div);
+        grid.appendChild(div);
+      });
+    }
+
+    function toggleServico(idx, el) {
+      const pos = servicosSelecionados.indexOf(idx);
+      if (pos >= 0) {
+        servicosSelecionados.splice(pos, 1);
+        el.classList.remove("selected");
+      } else {
+        servicosSelecionados.push(idx);
+        el.classList.add("selected");
+      }
+      atualizarTotalComanda();
+    }
+
+    function atualizarTotalComanda() {
+      const total = servicosSelecionados.reduce((acc, idx) => acc + SERVICOS[idx].preco, 0);
+      const resumo = servicosSelecionados.length === 0
+        ? "Nenhum serviço selecionado"
+        : servicosSelecionados.map(i => SERVICOS[i].nome).join(" + ");
+      document.getElementById("servicosResumoTexto").textContent = resumo;
+      document.getElementById("totalComandaDisplay").textContent = formatarMoeda(total);
+    }
+
+    function selectPayment(pay, el) {
+      pagamentoSelecionado = pay;
+      document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function resetarComanda() {
+      document.getElementById("clienteNome").value = "";
+      servicosSelecionados = [];
+      document.querySelectorAll(".service-item").forEach(el => el.classList.remove("selected"));
+      atualizarTotalComanda();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabAtendimentoBtn").classList.toggle("active", tab === "atendimento");
+      document.getElementById("tabCaixaBtn").classList.toggle("active", tab === "caixa");
+      document.getElementById("viewAtendimento").classList.toggle("hidden", tab !== "atendimento");
+      document.getElementById("viewCaixa").classList.toggle("hidden", tab !== "caixa");
+      if (tab === "caixa") atualizarTelaCaixa();
+    }
+
+    function openCaixaTab() {
+      if (modoFilialTravado) return;
+      if (caixaDesbloqueado) {
+        switchTab("caixa");
+      } else {
+        document.getElementById("inputSenhaCaixa").value = "";
+        document.getElementById("erroSenhaTexto").classList.add("hidden");
+        document.getElementById("modalSenha").classList.remove("hidden");
+        setTimeout(() => document.getElementById("inputSenhaCaixa").focus(), 100);
+      }
+    }
+
+    function bloquearCaixa() {
+      caixaDesbloqueado = false;
+      switchTab("atendimento");
+    }
+
+    function fecharModalSenha() {
+      document.getElementById("modalSenha").classList.add("hidden");
+    }
+
+    function confirmarSenha() {
+      const val = document.getElementById("inputSenhaCaixa").value;
+      if (val === SENHA_ADMIN) {
+        caixaDesbloqueado = true;
+        document.getElementById("erroSenhaTexto").classList.add("hidden");
+        fecharModalSenha();
+        switchTab("caixa");
+      } else {
+        document.getElementById("erroSenhaTexto").classList.remove("hidden");
+      }
+    }
+
+    // Supabase Sync
+    async function carregarDados() {
+      const bar = document.getElementById("syncBar");
+      const txt = document.getElementById("syncText");
+      try {
+        const { data, error } = await sb
+          .from("atendimentos")
+          .select("*")
+          .order("id", { ascending: false })
+          .limit(600);
+
+        if (error) throw error;
+
+        registros = data || [];
+        bar.className = "sync-bar sync-ok";
+        txt.textContent = "Sincronizado (Matriz + Filial)";
+
+        verificarEstadoTurno();
+        renderizarFilaAndamento();
+        if (caixaDesbloqueado) atualizarTelaCaixa();
+      } catch (err) {
+        bar.className = "sync-bar sync-err";
+        txt.textContent = "Falha ao sincronizar com Supabase: " + (err.message || JSON.stringify(err));
+      }
+    }
+
+    function verificarEstadoTurno() {
+      const eventos = registros.filter(r => r.tipo === "fechamento_turno" || r.tipo === "abertura_turno");
+      turnoEstaFechado = eventos.length > 0 && eventos[0].tipo === "fechamento_turno";
+
+      const aviso = document.getElementById("avisoCaixaFechadoAtendimento");
+      const btnIniciar = document.getElementById("btnIniciarAtendimento");
+
+      if (turnoEstaFechado) {
+        aviso.classList.remove("hidden");
+        btnIniciar.disabled = true;
+        btnIniciar.textContent = "Caixa Encerrado (Aguardando Novo Turno)";
+      } else {
+        aviso.classList.add("hidden");
+        btnIniciar.disabled = false;
+        btnIniciar.textContent = "Iniciar Atendimento";
+      }
+    }
+
+    async function iniciarAtendimento() {
+      if (turnoEstaFechado) {
+        alert("O caixa deste turno já foi fechado! Abra um novo turno no Fechamento de Caixa para registrar atendimentos.");
+        return;
+      }
+
+      const cliente = document.getElementById("clienteNome").value.trim() || "Cliente Avulso";
+      if (servicosSelecionados.length === 0) {
+        alert("Selecione pelo menos um serviço.");
+        return;
+      }
+
+      const nomesServicos = servicosSelecionados.map(i => SERVICOS[i].nome).join(" + ");
+      const total = servicosSelecionados.reduce((acc, i) => acc + SERVICOS[i].preco, 0);
+      const barbeiro = unidadeAtual === "Matriz" ? "Juan" : "Diego";
+
+      const { error } = await sb.from("atendimentos").insert([{
+        data_atendimento: hojeISO(),
+        unidade: unidadeAtual,
+        barbeiro: barbeiro,
+        cliente: cliente,
+        servicos: nomesServicos,
+        valor: total,
+        pagamento: pagamentoSelecionado,
+        status: "em_andamento",
+        tipo: "atendimento",
+        justificativa: ""
+      }]);
+
+      if (error) {
+        alert("Erro ao iniciar atendimento: " + error.message);
+        return;
+      }
+
+      resetarComanda();
+      await carregarDados();
+    }
+
+    function renderizarFilaAndamento() {
+      const lista = document.getElementById("listaEmAndamento");
+      const emAndamento = registros.filter(r =>
+        r.status === "em_andamento" &&
+        (r.unidade || "").toLowerCase() === unidadeAtual.toLowerCase()
+      );
+
+      if (emAndamento.length === 0) {
+        lista.innerHTML = `<p style="color: var(--text-muted); font-size: 0.88rem;">Nenhum atendimento em andamento no momento.</p>`;
+        return;
+      }
+
+      lista.innerHTML = emAndamento.map(item => `
+        <div class="queue-item">
+          <div class="queue-info">
+            <h4>${item.cliente} • ${formatarMoeda(item.valor)}</h4>
+            <p>${item.barbeiro} • ${item.servicos} • ${item.pagamento}</p>
+          </div>
+          <div class="queue-actions">
+            <button class="btn-success" onclick="finalizarAtendimento(${item.id})">Finalizar</button>
+            <button class="btn-danger" onclick="abrirModalCancelar(${item.id})">Cancelar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function finalizarAtendimento(id) {
+      const { error } = await sb
+        .from("atendimentos")
+        .update({ status: "finalizado" })
+        .eq("id", id);
+
+      if (error) {
+        alert("Erro ao finalizar atendimento: " + error.message);
+        return;
+      }
+      await carregarDados();
+    }
+
+    function abrirModalCancelar(id) {
+      idParaCancelar = id;
+      document.getElementById("inputJustificativa").value = "";
+      document.getElementById("modalCancelar").classList.remove("hidden");
+    }
+
+    function fecharModalCancelar() {
+      idParaCancelar = null;
+      document.getElementById("modalCancelar").classList.add("hidden");
+    }
+
+    async function confirmarCancelamento() {
+      const just = document.getElementById("inputJustificativa").value.trim();
+      if (!just) {
+        alert("Informe o motivo do cancelamento.");
+        return;
+      }
+
+      const { error } = await sb
+        .from("atendimentos")
+        .update({ status: "cancelado", justificativa: just })
+        .eq("id", idParaCancelar);
+
+      if (error) {
+        alert("Erro ao cancelar: " + error.message);
+        return;
+      }
+
+      fecharModalCancelar();
+      resetarComanda();
+      await carregarDados();
+    }
+
+    // Sangria
+    async function registrarSangria() {
+      if (turnoEstaFechado) {
+        alert("O caixa deste turno já está fechado. Abra um novo turno para lançar sangrias.");
+        return;
+      }
+
+      const solicitante = document.getElementById("sangriaSolicitante").value;
+      const valor = parseFloat(document.getElementById("sangriaValor").value);
+      const motivo = document.getElementById("sangriaMotivo").value.trim() || "Retirada de caixa";
+
+      if (!valor || valor <= 0) {
+        alert("Informe um valor válido para a sangria.");
+        return;
+      }
+
+      let unidadeSangria = "Matriz";
+      if (solicitante === "Diego") unidadeSangria = "Filial";
+      if (solicitante === "Caixa") unidadeSangria = "Geral";
+
+      const { error } = await sb.from("atendimentos").insert([{
+        data_atendimento: hojeISO(),
+        unidade: unidadeSangria,
+        barbeiro: solicitante,
+        cliente: `Sangria (${solicitante})`,
+        servicos: motivo,
+        valor: valor,
+        pagamento: "Dinheiro",
+        status: "sangria",
+        tipo: "sangria",
+        justificativa: motivo
+      }]);
+
+      if (error) {
+        alert("Erro ao registrar sangria: " + error.message);
+        return;
+      }
+
+      document.getElementById("sangriaValor").value = "";
+      document.getElementById("sangriaMotivo").value = "";
+      await carregarDados();
+    }
+
+    function calcularResumo(lista) {
+      let juanBruto = 0;
+      let juanSangria = 0;
+      let diegoBruto = 0;
+      let diegoSangria = 0;
+      let caixaSangriaGeral = 0;
+
+      lista.forEach(r => {
+        const val = Number(r.valor || 0);
+        const isFilial = (r.unidade || "").toLowerCase().includes("filial") || (r.barbeiro || "").toLowerCase() === "diego";
+
+        if (r.status === "finalizado" || r.status === "fechado_finalizado") {
+          if (isFilial) {
+            diegoBruto += val;
+          } else {
+            juanBruto += val;
+          }
+        } else if (r.status === "sangria" || r.status === "fechado_sangria") {
+          if ((r.barbeiro || "").toLowerCase() === "diego") {
+            diegoSangria += val;
+          } else if ((r.barbeiro || "").toLowerCase() === "juan") {
+            juanSangria += val;
+          } else {
+            caixaSangriaGeral += val;
+          }
+        }
+      });
+
+      const diegoComissao = diegoBruto * 0.5;
+      const diegoLiquido = diegoComissao - diegoSangria;
+      const juanLiquido = juanBruto - juanSangria;
+
+      const valorBruto = juanBruto + diegoBruto;
+      const sangriasTotais = juanSangria + diegoSangria + caixaSangriaGeral;
+      const liquidoCaixa = valorBruto - diegoComissao - sangriasTotais;
+
+      return {
+        juanBruto, juanSangria, juanLiquido,
+        diegoBruto, diegoComissao, diegoSangria, diegoLiquido,
+        caixaSangriaGeral, valorBruto, sangriasTotais, liquidoCaixa
+      };
+    }
+
+    function atualizarTelaCaixa() {
+      const dataFiltro = document.getElementById("dataFechamentoInput").value || hojeISO();
+      const mesPrefix = dataFiltro.slice(0, 7);
+
+      // Banner e botões de status do caixa
+      const banner = document.getElementById("bannerStatusCaixa");
+      const btnFechar = document.getElementById("btnFecharTurnoWhats");
+      const btnAbrir = document.getElementById("btnAbrirNovoTurno");
+
+      if (turnoEstaFechado) {
+        banner.className = "closed-banner";
+        banner.style.marginBottom = "14px";
+        banner.innerHTML = "🔒 <strong>Caixa Fechado</strong> — Turno encerrado e valores consolidados. Clique em <strong>Abrir Novo Turno</strong> abaixo para iniciar outro expediente.";
+        btnFechar.classList.add("hidden");
+        btnAbrir.classList.remove("hidden");
+      } else {
+        banner.className = "open-banner";
+        banner.innerHTML = "<span>🟢 <strong>Caixa Aberto</strong> — Contabilizando atendimentos do turno atual.</span>";
+        btnFechar.classList.remove("hidden");
+        btnAbrir.classList.add("hidden");
+      }
+
+      // 1. Faturamento Bruto Mensal (soma finalizados abertos e já fechados do mês)
+      let mesMatriz = 0;
+      let mesFilial = 0;
+
+      registros.forEach(r => {
+        if ((r.data_atendimento || "").startsWith(mesPrefix) && (r.status === "finalizado" || r.status === "fechado_finalizado")) {
+          const isFilial = (r.unidade || "").toLowerCase().includes("filial") || (r.barbeiro || "").toLowerCase() === "diego";
+          if (isFilial) mesFilial += Number(r.valor || 0);
+          else mesMatriz += Number(r.valor || 0);
+        }
+      });
+
+      document.getElementById("mesMatriz").textContent = formatarMoeda(mesMatriz);
+      document.getElementById("mesFilial").textContent = formatarMoeda(mesFilial);
+      document.getElementById("mesTotal").textContent = formatarMoeda(mesMatriz + mesFilial);
+
+      // 2. Resumo do Turno Aberto (considera apenas movimentações ainda NÃO fechadas do turno atual)
+      const movsTurnoAberto = registros.filter(r =>
+        (r.status === "finalizado" || r.status === "sangria" || r.status === "cancelado")
+      );
+
+      const res = calcularResumo(movsTurnoAberto);
+
+      document.getElementById("turnoBruto").textContent = formatarMoeda(res.valorBruto);
+      document.getElementById("turnoSangrias").textContent = formatarMoeda(res.sangriasTotais);
+      document.getElementById("turnoLiquido").textContent = formatarMoeda(res.liquidoCaixa);
+
+      document.getElementById("juanBruto").textContent = formatarMoeda(res.juanBruto);
+      document.getElementById("juanSangria").textContent = `- ${formatarMoeda(res.juanSangria)}`;
+      document.getElementById("juanLiquido").textContent = formatarMoeda(res.juanLiquido);
+
+      document.getElementById("diegoBruto").textContent = formatarMoeda(res.diegoBruto);
+      document.getElementById("diegoComissao").textContent = formatarMoeda(res.diegoComissao);
+      document.getElementById("diegoSangria").textContent = `- ${formatarMoeda(res.diegoSangria)}`;
+      document.getElementById("diegoLiquido").textContent = formatarMoeda(res.diegoLiquido);
+
+      // 3. Tabela Histórico Detalhado de Fechamentos (mostra os do dia selecionado + fechamentos de turno)
+      const tbody = document.getElementById("tabelaHistoricoBody");
+      const itensTabela = registros.filter(r =>
+        r.data_atendimento === dataFiltro && r.status !== "em_andamento" && r.tipo !== "abertura_turno"
+      );
+
+      if (itensTabela.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Nenhum registro nesta data.</td></tr>`;
+      } else {
+        tbody.innerHTML = itensTabela.map(r => {
+          const hora = r.created_at
+            ? new Date(r.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+            : "--:--";
+
+          let badge = `<span class="badge-status badge-fin">Finalizado</span>`;
+          if (r.status === "fechado_finalizado") badge = `<span class="badge-status badge-closed">Fechado</span>`;
+          if (r.status === "sangria" || r.status === "fechado_sangria") badge = `<span class="badge-status badge-sang">Sangria</span>`;
+          if (r.status === "cancelado" || r.status === "fechado_cancelado") badge = `<span class="badge-status badge-canc">Cancelado</span>`;
+          if (r.tipo === "fechamento_turno") badge = `<span class="badge-status badge-closed">Turno Encerrado</span>`;
+
+          return `
+            <tr>
+              <td>${hora}</td>
+              <td>${r.unidade || "-"}</td>
+              <td>${r.cliente || "-"}</td>
+              <td>${r.servicos || "-"}</td>
+              <td><strong>${formatarMoeda(r.valor)}</strong></td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    // Fechar Turno de Verdade e Enviar WhatsApp
+    async function fecharTurnoEEnviarWhatsApp() {
+      const emAndamento = registros.filter(r => r.status === "em_andamento");
+      if (emAndamento.length > 0) {
+        alert(`Existem ${emAndamento.length} atendimento(s) em andamento! Finalize ou cancele antes de fechar o turno.`);
+        return;
+      }
+
+      const movsTurnoAberto = registros.filter(r =>
+        (r.status === "finalizado" || r.status === "sangria" || r.status === "cancelado")
+      );
+
+      if (movsTurnoAberto.length === 0) {
+        alert("Não há atendimentos finalizados ou sangrias abertas neste turno para fechar.");
+        return;
+      }
+
+      if (!confirm("Confirma o FECHAMENTO DO CAIXA deste turno? O caixa será encerrado e os valores do turno serão zerados após o envio.")) {
+        return;
+      }
+
+      const res = calcularResumo(movsTurnoAberto);
+      const dataStr = new Date().toLocaleDateString("pt-BR");
+      const horaStr = horaAtual();
+
+      // 1. Marca cada movimentação do turno como fechada no Supabase para zerar o turno atual
+      for (const item of movsTurnoAberto) {
+        let novoStatus = "fechado_finalizado";
+        if (item.status === "sangria") novoStatus = "fechado_sangria";
+        if (item.status === "cancelado") novoStatus = "fechado_cancelado";
+
+        await sb.from("atendimentos").update({ status: novoStatus }).eq("id", item.id);
+      }
+
+      // 2. Registra o evento oficial de fechamento de turno no Supabase
+      const { error } = await sb.from("atendimentos").insert([{
+        data_atendimento: hojeISO(),
+        unidade: "Todas",
+        barbeiro: "Juan & Diego",
+        cliente: "FECHAMENTO DE TURNO",
+        servicos: `Bruto: ${formatarMoeda(res.valorBruto)} | Diego 50%: ${formatarMoeda(res.diegoComissao)}`,
+        valor: res.liquidoCaixa,
+        pagamento: "Consolidado",
+        status: "turno_encerrado",
+        tipo: "fechamento_turno",
+        justificativa: `Fechado às ${horaStr}`
+      }]);
+
+      if (error) {
+        alert("Erro ao fechar turno no banco de dados: " + error.message);
+        return;
+      }
+
+      // 3. Monta o resumo e abre o WhatsApp
+      const textoWhats =
+        `✂💈 *FECHAMENTO DE CAIXA - BARBEARIA JF* 💈✂
+` +
+        `📅 Data: ${dataStr} • ⏰ Hora: ${horaStr}
+` +
+        `🔒 *STATUS: CAIXA FECHADO*
+
+` +
+        `📊 *RESUMO DO TURNO (TODAS AS LOJAS)*
+` +
+        `• Valor Bruto: ${formatarMoeda(res.valorBruto)}
+` +
+        `• Sangrias: - ${formatarMoeda(res.sangriasTotais)}
+` +
+        `• *Líquido Caixa: ${formatarMoeda(res.liquidoCaixa)}*
+
+` +
+        `👑 *JUAN (Proprietário • Matriz - 100%)*
+` +
+        `• Bruto: ${formatarMoeda(res.juanBruto)}
+` +
+        `• Sangrias Juan: - ${formatarMoeda(res.juanSangria)}
+` +
+        `• Líquido Juan: *${formatarMoeda(res.juanLiquido)}*
+
+` +
+        `✂ *DIEGO (Colaborador • Filial - 50%)*
+` +
+        `• Bruto Filial: ${formatarMoeda(res.diegoBruto)}
+` +
+        `• Comissão (50%): ${formatarMoeda(res.diegoComissao)}
+` +
+        `• Sangrias Diego: - ${formatarMoeda(res.diegoSangria)}
+` +
+        `• Líquido a Receber (Diego): *${formatarMoeda(res.diegoLiquido)}*`;
+
+      await carregarDados();
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(textoWhats)}`, "_blank");
+    }
+
+    async function abrirNovoTurno() {
+      const { error } = await sb.from("atendimentos").insert([{
+        data_atendimento: hojeISO(),
+        unidade: "Todas",
+        barbeiro: "Juan",
+        cliente: "ABERTURA DE TURNO",
+        servicos: "Novo turno iniciado",
+        valor: 0,
+        pagamento: "-",
+        status: "turno_aberto",
+        tipo: "abertura_turno",
+        justificativa: ""
+      }]);
+
+      if (error) {
+        alert("Erro ao abrir novo turno: " + error.message);
+        return;
+      }
+
+      await carregarDados();
+      alert("Novo turno aberto! O caixa já está liberado para novos atendimentos.");
+    }
+  </script>
+</body>
+</html>
